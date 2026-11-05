@@ -63,6 +63,15 @@
     var charById = {};
     // ids from links, saves and snapshots are untrusted: 'constructor' or '__proto__' must never find a friend
     function chOf(id) { return (typeof id === 'string' && Object.prototype.hasOwnProperty.call(charById, id)) ? charById[id] : null; }
+    // Seasons: every creature has a whole number `season` (all current friends are Season 1). A small plain badge "S1" shows it,
+    // with the accessible name "Season 1". `parts` is reserved for a later stage-animation phase (per-character sprite parts).
+    function seasonOf(ch) { var n = ch && ch.season; return (typeof n === 'number' && n >= 1 && n === Math.floor(n)) ? n : 1; }
+    function seasonText(ch) { return 'Season ' + seasonOf(ch); }
+    function seasonBadge(ch) {
+        var s = el('span', 'sbadge', 'S' + seasonOf(ch));
+        s.setAttribute('role', 'img'); s.setAttribute('aria-label', seasonText(ch));
+        return s;
+    }
     var blendById = {};         // blend id -> creature
     var recipeByKey = {};       // sorted ids joined with '+' -> blend id (2 to 5 ingredients)
     var model = null;           // recipe tables and rules (js/recipes.js)
@@ -416,7 +425,8 @@
                     b.appendChild(el('span', 'nm', ch.name));
                     b.appendChild(el('span', 'x', '×'));
                     if (ch.rare) b.appendChild(el('span', 'rstar', '★'));
-                    b.setAttribute('aria-label', ch.name + (ch.rare ? ' (rare)' : '') + ' on spot ' + (idx + 1) + '. Tap to remove.');
+                    b.appendChild(seasonBadge(ch));
+                    b.setAttribute('aria-label', ch.name + (ch.rare ? ' (rare)' : '') + ', ' + seasonText(ch) + ', on spot ' + (idx + 1) + '. Tap to remove.');
                 } else {
                     b.appendChild(el('span', 'plus', '+'));
                     b.setAttribute('aria-label', 'Empty spot ' + (idx + 1));
@@ -537,8 +547,9 @@
                 b.appendChild(el('span', 'nm', ch.name));
                 b.appendChild(el('span', 'key', String(num)));
                 if (ch.rare) b.appendChild(el('span', 'rstar', '\u2605'));
+                b.appendChild(seasonBadge(ch));
                 b.setAttribute('aria-pressed', used ? 'true' : 'false');
-                b.setAttribute('aria-label', ch.name + (ch.rare ? ' (rare)' : '') + (used ? ', on stage. Tap to remove.' : '. Tap to add.'));
+                b.setAttribute('aria-label', ch.name + (ch.rare ? ' (rare)' : '') + ', ' + seasonText(ch) + (used ? ', on stage. Tap to remove.' : '. Tap to add.'));
                 b.onclick = function () {
                     if (suppressClick) return;
                     tileAction(ch);
@@ -1501,8 +1512,9 @@
                 b.appendChild(im);
                 b.appendChild(el('span', 'nm', ch.name));
                 if (S.rares[R.rareId(ch.id)]) b.appendChild(el('span', 'rstar', '★'));     // you have the rare version of this friend
+                b.appendChild(seasonBadge(ch));
                 b.setAttribute('aria-pressed', on ? 'true' : 'false');
-                b.setAttribute('aria-label', ch.name + (on ? ', in the pot. Tap to take out.' : '. Tap to put in the pot.'));
+                b.setAttribute('aria-label', ch.name + ', ' + seasonText(ch) + (on ? ', in the pot. Tap to take out.' : '. Tap to put in the pot.'));
                 b.onclick = function () { potPick(ch.id); };
                 box.appendChild(b);
             })(list[i]);
@@ -1957,7 +1969,8 @@
         c.appendChild(el('span', 'nm', ch.name));
         c.appendChild(el('span', 'hear', '\u25B6'));
         if (rare) c.appendChild(el('span', 'rstar', '\u2605'));
-        c.setAttribute('aria-label', ch.name + (rare ? ' (rare)' : '') + '. Tap to hear it.');
+        c.appendChild(seasonBadge(ch));
+        c.setAttribute('aria-label', ch.name + (rare ? ' (rare)' : '') + ', ' + seasonText(ch) + '. Tap to hear it.');
         c.onclick = function () { previewChar(shown, c); };
         return c;
     }
@@ -2020,6 +2033,7 @@
             rc.synth = R.rareSynth(bl[j].synth);
             charById[rc.id] = rc;
         }
+        for (id in charById) if (charById.hasOwnProperty(id)) { charById[id].season = seasonOf(charById[id]); if (!charById[id].parts) charById[id].parts = null; }
         S.rareOn = store(RARE_KEY) !== '0';
         loadProgress();
         updateSparkUI();

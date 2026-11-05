@@ -410,3 +410,11 @@ button.ocard:focus-visible { outline: 4px solid var(--text); outline-offset: 2px
 .btn .ico.sico { font-size: 1.35rem; }
 .sparkpill .ico.sico { font-size: 1.3rem; }
 .lbl .sico { font-size: 1.1em; margin: 0 2px; }
+
+/* Season badge: a small plain number tag ("S1"), no header or divider. Dark chip, white text. */
+.sbadge { position: absolute; z-index: 3; top: 3px; right: 4px; padding: 0 5px; border-radius: 8px; font-size: 0.62rem; font-weight: 900; line-height: 1.45; letter-spacing: 0.2px;
+    background: rgba(10, 8, 30, 0.82); color: #fff; border: 1px solid rgba(255, 255, 255, 0.6); pointer-events: none; }
+.stage .slot .sbadge { top: auto; right: 2%; bottom: 17px; }
+.ocard .sbadge, .ptile .sbadge { top: auto; bottom: 22px; right: 4px; }
+.ptile .sbadge { bottom: 20px; right: 2px; }
+.cl-fr .sbadge, .reveal .sbadge, .namecard .sbadge { position: static; display: inline-block; }
