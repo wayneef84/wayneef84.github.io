@@ -29,7 +29,7 @@
     var HATCH_SECS = 12;           // an egg hatches in about 12 seconds of looking at the game
     // Each tap on the egg rolls a grade (Perfect, Great, Good, Nice) in js/eggs.js (TAP_GRADES). Every grade takes time off, none adds any.
     var HATCH_ANIM_MS = 1500;      // crack and pop before the reveal
-    var GAME_VERSION = 'v0.6.0';   // the game version, written into every save as "app" (keep in step with js/catalog.js and INFO.md)
+    var GAME_VERSION = 'v0.7.0';   // the game version, written into every save as "app" (keep in step with js/catalog.js and INFO.md)
     var WHATS_NEW = [
         { v: 'v0.6.0', date: '2026-11-02', items: ['Each world has its own bigger stage with friends arranged on a scene.', 'Sparks come faster and Wish on a star gives 6.', 'Eggs cost 3 sparks and hatch in about 12 seconds. Tap to warm them: sparkles and a rising note. Hatching is animated.',
             'Every friend now has a color tier: grey, green, blue, purple, gold and red. Eggs roll a tier first, so gold and red are special.',
@@ -40,6 +40,7 @@
             'Share a stage with a link. Friends you have not found show as outlines.', 'Saves now carry the game version, and this history lives in Settings.'] },
         { v: 'v0.5.0', date: '2026-11-01', items: ['Mixing pot takes 2 to 5 friends, with Match my stage and What can I make?', '21 blends and shimmering rare friends.'] }
     ];
+    if (w.NightliteChangelog) WHATS_NEW = w.NightliteChangelog.whatsNew();   // js/changelog.js is the full history (newest first); the list above is the fallback
     var SAVE_VERSION = 6;           // 6 adds luck, eggs found and the egg look in the nest (older saves load with none)          // 5 adds rares: [ids]. Older saves load as they are (rares start empty), see loadProgress
     var DATA_KEY = 'nightlite.save';
     var SEEN_KEY = 'nightlite.seen';   // the game version whose What is new the child or parent has opened
@@ -936,7 +937,7 @@
             kids = d.body.children;
             for (i = 0; i < kids.length; i++) {
                 n = kids[i];
-                if (n.id === 'cfgOv' || n.id === 'toast' || n.tagName === 'SCRIPT') continue;
+                if (n.id === 'cfgOv' || n.id === 'clOv' || n.id === 'toast' || n.tagName === 'SCRIPT') continue;
                 cfgHidden.push({ node: n, inert: n.hasAttribute('inert'), aria: n.getAttribute('aria-hidden') });
                 n.setAttribute('inert', '');
                 n.setAttribute('aria-hidden', 'true');
@@ -1261,6 +1262,90 @@
             cfgMsg('Backup loaded. Choose Add missing or Replace my saves.');
         });
     }
+    // ---------------------------------------------------------------- Changelog dialog (data: js/changelog.js)
+    var clOpen = false, clFrom = null;
+    function clFocusables() {
+        var list = $('clOv').querySelectorAll('button, summary'), out = [], i;
+        for (i = 0; i < list.length; i++) if (!list[i].disabled) out.push(list[i]);
+        return out;
+    }
+    // A small friend: art if the child has it (all base friends always), otherwise a dark silhouette with no name
+    function clFriend(id) {
+        var ch = chOf(id), li = el('li', 'cl-fr'), have = !!ch && haveChar(ch), im;
+        if (!ch) return null;
+        im = el('img'); im.alt = ''; im.draggable = false; im.src = imgSrc(ch);
+        if (!have) im.className = 'sil';
+        li.appendChild(im);
+        li.appendChild(el('span', 'cl-nm', have ? ch.name : '?'));
+        if (have) li.appendChild(seasonBadge(ch));
+        li.setAttribute('aria-label', have ? ch.name + ', ' + seasonText(ch) : 'A friend you have not found yet');
+        return li;
+    }
+    function clFriends(ids) {
+        var ul = el('ul', 'cl-friends'), i, li;
+        for (i = 0; i < ids.length; i++) { li = clFriend(ids[i]); if (li) ul.appendChild(li); }
+        return ul;
+    }
+    function renderChangelog() {
+        var box = $('clBody'), CL = w.NightliteChangelog, i, j, r, sec, ul, ss, sd, sm, n, found;
+        box.innerHTML = '';
+        if (!CL) { box.appendChild(el('p', 'hint', 'No changelog in this build.')); return; }
+        ss = CL.seasons();
+        for (i = 0; i < ss.length; i++) {
+            sd = el('details', 'cl-season');
+            n = CL.seasonIds(ss[i]); found = 0;
+            for (j = 0; j < n.length; j++) if (chOf(n[j]) && haveChar(chOf(n[j]))) found++;
+            sm = el('summary', '', 'Season ' + ss[i] + ' friends (' + found + ' of ' + n.length + ' found)');
+            sd.appendChild(sm);
+            sd.appendChild(clFriends(n));
+            box.appendChild(sd);
+        }
+        for (i = 0; i < CL.releases.length; i++) {
+            r = CL.releases[i];
+            sec = el('section', 'cl-rel');
+            sec.appendChild(el('h3', '', 'v' + r.version + ' \u00B7 Season ' + r.season + ' \u00B7 ' + r.date));
+            ul = el('ul', 'cl-notes');
+            for (j = 0; j < r.notes.length; j++) ul.appendChild(el('li', '', r.notes[j]));
+            sec.appendChild(ul);
+            if (r.newCreatures.length) {
+                sec.appendChild(el('p', 'cl-newl', 'New friends (' + r.newCreatures.length + ')'));
+                sec.appendChild(clFriends(r.newCreatures));
+            }
+            box.appendChild(sec);
+        }
+    }
+    function openChangelog(from) {
+        if (clOpen) return;
+        clFrom = from || d.activeElement;
+        if (cfgOpen) { clFrom = cfgFrom; closeConfig(); }   // opened from Settings: close it, come back to where Settings was opened
+        clOpen = true;
+        renderChangelog();
+        hideRest(true);
+        d.body.className += ' cfg-lock';
+        $('clOv').hidden = false;
+        $('clBody').scrollTop = 0;
+        $('clClose').focus();
+    }
+    function closeChangelog() {
+        if (!clOpen) return;
+        clOpen = false;
+        $('clOv').hidden = true;
+        hideRest(false);
+        d.body.className = d.body.className.replace(/ ?cfg-lock/g, '');
+        if (clFrom && clFrom.focus) { try { clFrom.focus(); } catch (e) {} }
+    }
+    function initChangelog() {
+        var btns = d.querySelectorAll('[data-changelog]'), i;
+        for (i = 0; i < btns.length; i++) (function (b) { b.onclick = function () { openChangelog(b); }; })(btns[i]);
+        $('clClose').onclick = closeChangelog;
+        $('clOv').addEventListener('click', function (e) { if (e.target === $('clOv')) closeChangelog(); });
+        $('clOv').addEventListener('keydown', function (e) {       // Escape is handled at document level (onKey)
+            if (e.key !== 'Tab') return;
+            var f = clFocusables(), first = f[0], last = f[f.length - 1];
+            if (e.shiftKey && (d.activeElement === first || !$('clOv').contains(d.activeElement))) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && (d.activeElement === last || !$('clOv').contains(d.activeElement))) { e.preventDefault(); first.focus(); }
+        });
+    }
     function initConfig() {
         renderWhatsNew();
         var gears = d.querySelectorAll('.gearBtn'), i;
@@ -1372,6 +1457,7 @@
 
     // ---------------------------------------------------------------- keyboard
     function onKey(e) {
+        if (clOpen) { if (e.key === 'Escape') closeChangelog(); return; }   // the Changelog dialog: Escape closes it
         if (cfgOpen) { if (e.key === 'Escape') closeConfig(); return; }   // overlay open: Escape closes it, nothing else runs
         if (e.altKey || e.ctrlKey || e.metaKey) return;
         var k = e.key, tag = d.activeElement ? d.activeElement.tagName : '';
@@ -2124,6 +2210,7 @@
         var vol = parseInt(store('nightlite.vol'), 10);
         if (vol >= 0 && vol <= 100) { S.vol = vol / 100; $('volRange').value = vol; } else { S.vol = 0.7; }
         initConfig();
+        initChangelog();
         applyTheme(DOOR_THEME);
         buildGlow(10);
         renderDoors();
@@ -2183,7 +2270,7 @@
         loadSharedMix();
 
         // Test/debug hook (not used by the UI).
-        w.Nightlite = { state: S, hatch: hatch, saveProgress: saveProgress, loadProgress: loadProgress, worlds: worlds, addChar: addChar, ensureCtx: ensureCtx, voices: voices, enterWorld: enterWorld, tick: tick, charById: charById, model: model, potPick: potPick, mixPot: mixPot, shareUrl: shareUrl, renderStage: renderStage, loadMix: loadMix, saveMix: saveMix, removeAt: removeAt, undo: undo, clearAll: clearAll, reducedMotion: reducedMotion, warmEgg: warmEgg, getEgg: getEgg };
+        w.Nightlite = { state: S, hatch: hatch, saveProgress: saveProgress, loadProgress: loadProgress, worlds: worlds, addChar: addChar, ensureCtx: ensureCtx, voices: voices, enterWorld: enterWorld, tick: tick, charById: charById, model: model, potPick: potPick, mixPot: mixPot, shareUrl: shareUrl, renderStage: renderStage, loadMix: loadMix, saveMix: saveMix, removeAt: removeAt, undo: undo, clearAll: clearAll, openChangelog: openChangelog, closeChangelog: closeChangelog, reducedMotion: reducedMotion, warmEgg: warmEgg, getEgg: getEgg };
     }
 
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();

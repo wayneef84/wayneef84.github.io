@@ -27,6 +27,7 @@
                 <button class="btn" type="button" data-act="pot" aria-label="Open the Mixing pot"><span class="ico">&#129379;</span><span class="lbl">Mixing pot</span></button>
                 <button class="btn" type="button" data-act="cheers" aria-label="Cheers settings for grown-ups"><span class="ico">&#128266;</span><span class="lbl">Cheers</span></button>
             </section>
+            <button class="btn clbtn" type="button" data-changelog aria-haspopup="dialog"><span class="ico" aria-hidden="true">&#128220;</span><span class="lbl">Changelog</span></button>
         </main>
     </section>
 
@@ -164,6 +165,7 @@
             </div>
             <h3>About this version</h3>
             <p class="hint" id="cfgVer"></p>
+            <button class="btn wide" id="cfgChangelog" type="button" data-changelog aria-haspopup="dialog"><span class="ico" aria-hidden="true">&#128220;</span><span class="lbl">Open the Changelog</span></button>
             <details class="cfg-new" id="cfgNewBox" open><summary>What is new</summary><div id="cfgNew"></div></details>
             <details class="cfg-new"><summary>History of changes</summary><div id="cfgHist"></div></details>
             <h3>Your saves</h3>
@@ -209,6 +211,17 @@
         </div>
     </div>
 
+    <!-- Changelog dialog: opened from Settings or the door screen. Filled in by js/app.js from js/changelog.js -->
+    <div id="clOv" class="cfg-ov" hidden>
+        <div class="cfg-sheet cl-sheet" role="dialog" aria-modal="true" aria-labelledby="clTitle">
+            <div class="cfg-head">
+                <h2 id="clTitle">Changelog</h2>
+                <button class="btn" id="clClose" type="button">Close</button>
+            </div>
+            <div id="clBody" class="cl-body"></div>
+        </div>
+    </div>
+
     <script src="js/synth.js"></script>
     <script src="js/art.js"></script>
     <script src="js/worlds/garden.js"></script>
@@ -219,6 +232,7 @@
     <script src="js/worlds/blends_more.js"></script>
     <script src="js/worlds/tiers.js"></script>
     <script src="js/recipes.js"></script>
+    <script src="js/changelog.js"></script>
     <script src="js/eggs.js"></script>
     <script src="js/layout.js"></script>
     <script src="../../js/cheer.js"></script>

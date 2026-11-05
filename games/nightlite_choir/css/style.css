@@ -469,3 +469,18 @@ button.ocard:focus-visible { outline: 4px solid var(--text); outline-offset: 2px
     .nest .reveal.newfx .revpic img, .nest .reveal.repeatfx .revpic img, .nest .reveal.newfx .revpic .tw, .nest .reveal.newfx .namecard, .nest .reveal .revpic img.dissolve, .flystar { animation: none; }
     .nest .reveal.newfx .revpic .tw { opacity: 0.9; }
 }
+
+/* v0.7.0 Changelog dialog (same overlay pattern as Settings) */
+.clbtn { margin-top: 14px; }
+.cl-sheet { display: flex; flex-direction: column; }
+.cl-body { overflow-y: auto; margin-top: 8px; }
+.cl-rel h3 { margin: 14px 0 4px; font-size: 1.05rem; }
+.cl-notes { margin: 0 0 6px 18px; padding: 0; font-size: 0.95rem; line-height: 1.4; }
+.cl-newl { margin: 6px 0 4px; font-weight: 800; font-size: 0.9rem; }
+.cl-friends { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; }
+.cl-fr { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; border-radius: 12px; background: var(--slot); font-size: 0.72rem; font-weight: 800; text-align: center; }
+.cl-fr img { width: 44px; height: 44px; object-fit: contain; }
+.cl-fr img.sil { filter: brightness(0) drop-shadow(0 0 2px rgba(255, 255, 255, 0.55)); }
+.cl-season { margin: 6px 0 10px; }
+.cl-season summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 800; }
+.cl-season summary:focus-visible { outline: 4px solid var(--text); outline-offset: 2px; }

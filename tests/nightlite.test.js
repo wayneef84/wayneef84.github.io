@@ -46,6 +46,7 @@ function loadWindow(randomFn, withApp, hook) {
     var extras = fs.readdirSync(DIR + 'worlds').filter(function (f) { return /^blends_.*\.js$/.test(f) && f !== 'blends_claude.js'; });
     for (i = 0; i < extras.length; i++) vm.runInContext(read('worlds/' + extras[i]), ctx, { filename: extras[i] });
     vm.runInContext(read('recipes.js'), ctx, { filename: 'recipes.js' });
+    vm.runInContext(read('changelog.js'), ctx, { filename: 'changelog.js' });
     vm.runInContext(read('eggs.js'), ctx, { filename: 'eggs.js' });
     vm.runInContext(read('layout.js'), ctx, { filename: 'layout.js' });
     if (hook) hook(win);
@@ -397,7 +398,7 @@ assert.strictEqual(ns.saveNewer, true, 'newer save noticed');
 assert.strictEqual(ns.saveApp, 'v0.9.0');
 nw.Nightlite.saveProgress();
 var back = JSON.parse(store['nightlite.save']);
-assert.strictEqual(back.app, 'v0.6.0', 'the save is stamped with this game version');
+assert.strictEqual(back.app, 'v0.7.0', 'the save is stamped with this game version');
 assert(back.blends.indexOf('futurebeast') >= 0 && back.found.indexOf('a+b') >= 0 && back.rares.indexOf('futurebeast_rare') >= 0, 'unknown entries from a newer game are kept');
 assert(back.rares.indexOf('Bad Id!') < 0, 'unsafe ids are not kept');
 store = { 'nightlite.save': JSON.stringify({ v: 5, sparks: 3, blends: ['futurebeast'] }) };
@@ -633,3 +634,25 @@ pa.Nightlite.hatch();
 assert.strictEqual(Object.keys(pa.Nightlite.state.owned).length, 1);
 
 console.log('nightlite tests passed (' + checked + ' recipe orders, ' + model.recipes.length + ' recipes)');
+
+
+// ---- v0.7.0: seasons, tap quality, changelog
+(function () {
+    var w2 = loadWindow(null, false), E2 = w2.NightliteEggs, CL = w2.NightliteChangelog, all = {}, k, n, i, g, counts = {}, taps = 0, left, rnd = seeded(7), ok = 0;
+    ['garden', 'attic', 'observatory'].forEach(function (wid) { w2.NightliteWorlds[wid].chars.forEach(function (c) { all[c.id] = c; }); });
+    w2.NightliteRecipes.collectBlends(w2).forEach(function (c) { all[c.id] = c; });
+    for (k in all) { assert.strictEqual(typeof all[k].season, 'number', k + ' has a season'); assert.ok(all[k].season >= 1 && all[k].season === Math.floor(all[k].season), k + ' season is a whole number'); }
+    // tap grades: weights sum 100, Perfect 8, nothing negative (nothing ever costs time)
+    n = 0; E2.TAP_GRADES.forEach(function (x) { n += x.w; assert.ok(x.shave >= 0, 'no grade adds time'); });
+    assert.strictEqual(n, 100); assert.strictEqual(E2.TAP_GRADES[0].id, 'perfect'); assert.strictEqual(E2.TAP_GRADES[0].w, 8);
+    for (i = 0; i < 100000; i++) { g = E2.rollTap(rnd); counts[g.id] = (counts[g.id] || 0) + 1; }
+    assert.ok(Math.abs(counts.perfect / 1000 - 8) < 0.6, 'perfect is about 8 percent');
+    for (i = 0; i < 20000; i++) { left = 12; while (left > 0) { g = E2.rollTap(rnd); taps++; if (g.instant) break; left -= g.shave; } }
+    assert.ok(taps / 20000 > 3.7 && taps / 20000 < 4.5, 'average taps stays near the old 4 (' + (taps / 20000) + ')');
+    // changelog: newest first, ids real, no repeats, Season 1 list covers every creature
+    for (i = 1; i < CL.releases.length; i++) assert.ok(R.compareVersions('v' + CL.releases[i - 1].version, 'v' + CL.releases[i].version) > 0, 'newest first');
+    assert.strictEqual(CL.releases[0].version, '0.7.0');
+    CL.releases.forEach(function (r) { assert.strictEqual(typeof r.season, 'number'); assert.ok(r.notes.length > 0); r.newCreatures.forEach(function (id) { assert.ok(all[id], 'changelog id exists: ' + id); ok++; }); });
+    same(CL.seasonIds(1).slice().sort(), Object.keys(all).sort(), 'Season 1 list is every creature, once');
+    console.log('v0.7.0 checks passed (' + ok + ' changelog ids)');
+})();
