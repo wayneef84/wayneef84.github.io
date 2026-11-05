@@ -50,7 +50,7 @@
     var E = w.NightliteEggs;
 
     var S = { world: null, slots: [], vol: 0.7, muted: false, screen: 'doors', bpm: 90,
-              sparks: 0, luck: 0, eggsSeen: {}, owned: {}, found: {}, rares: {}, rareOn: true, nest: null, playSecs: 0, hatching: false, saveApp: null, saveNewer: false, keep: { blends: [], found: [], rares: [] },
+              sparks: 0, sparkHold: 0, luck: 0, eggsSeen: {}, owned: {}, found: {}, rares: {}, rareOn: true, nest: null, playSecs: 0, hatching: false, saveApp: null, saveNewer: false, keep: { blends: [], found: [], rares: [] },
               view: 'garden', back: [], pot: [null, null, null, null, null], reveal: null, suggest: [], showSuggest: false, bookPage: 1 };
     S.stages = { garden: [], attic: [], observatory: [] };     // one stage per world, kept while the page is open
     S.slots = S.stages.garden;                                 // alias of the active world's stage array (set in enterWorld)
@@ -183,9 +183,9 @@
     // ---------------------------------------------------------------- sparks
     function updateSparkUI() {
         var nodes = d.querySelectorAll('[data-spark]'), i;
-        for (i = 0; i < nodes.length; i++) nodes[i].textContent = String(S.sparks);
+        for (i = 0; i < nodes.length; i++) nodes[i].textContent = String(Math.max(0, S.sparks - S.sparkHold));
         var pills = d.querySelectorAll('.sparkpill');
-        for (i = 0; i < pills.length; i++) pills[i].setAttribute('aria-label', S.sparks + ' sparks');
+        for (i = 0; i < pills.length; i++) pills[i].setAttribute('aria-label', Math.max(0, S.sparks - S.sparkHold) + ' sparks');
     }
     function addSparks(n) {
         var before = S.sparks;
@@ -1712,31 +1712,42 @@
         return p;
     }
     function renderNest() {
-        var box = $('nestBox'), r, e, m, f, b;
+        var box = $('nestBox'), r, e, m, f, b, first;
         box.innerHTML = '';
         if (S.reveal) {
             r = el('div', 'reveal');
             r.id = 'nestReveal';
+            first = !S.reveal.shown;
+            S.reveal.shown = true;
             if (S.reveal.id) {
-                var rc = S.reveal.rare ? charById[R.rareId(S.reveal.id)] : charById[S.reveal.id], rn = charById[S.reveal.id].name, tr = S.reveal.tier || 1, pips = el('span', 'pips', '');
-                var im = el('img'); im.src = imgSrc(rc); im.alt = '';
-                r.className = 'reveal t' + tr + (S.reveal.rare ? ' rare' : '');
-                r.appendChild(im);
-                pips.textContent = new Array(tr + 1).join('●');
+                var rc = S.reveal.rare ? charById[R.rareId(S.reveal.id)] : charById[S.reveal.id], bc = charById[S.reveal.id], rn = bc.name, tr = S.reveal.tier || 1, pips = el('span', 'pips', '');
+                var im = el('img'), pic = el('div', 'revpic'), card = el('div', 'namecard'), k, tw;
+                im.src = imgSrc(rc); im.alt = '';
+                r.className = 'reveal t' + tr + (S.reveal.rare ? ' rare' : '') + (first ? (S.reveal.isNew || S.reveal.rare ? ' newfx' : ' repeatfx') : '');
+                for (k = 0; k < 4; k++) { tw = el('span', 'tw tw' + k, '\u2726'); tw.setAttribute('aria-hidden', 'true'); pic.appendChild(tw); }
+                pic.appendChild(im);
+                r.appendChild(pic);
+                if (S.reveal.isNew || S.reveal.rare) card.appendChild(el('span', 'ribbon', S.reveal.rare ? '\u2605 Shimmering friend!' : 'New friend!'));
+                card.appendChild(el('span', 'cname', rn));
+                var meta = el('span', 'cmeta');
+                meta.appendChild(seasonBadge(bc));
+                pips.textContent = new Array(tr + 1).join('\u25CF');
                 pips.style.color = E.TIER_COLORS[tr - 1];
                 pips.setAttribute('aria-label', E.TIER_NAMES[tr - 1] + ' friend');
-                r.appendChild(pips);
-                r.appendChild(el('span', '', (S.reveal.rare ? '★ A shimmering ' + rn + '!' : (S.reveal.isNew ? 'You hatched ' + rn + '!' : 'It is ' + rn + ' again!'))));
+                meta.appendChild(pips);
+                card.appendChild(meta);
+                r.appendChild(card);
+                r.appendChild(el('span', 'msg', (S.reveal.rare ? '\u2605 A shimmering ' + rn + '!' : (S.reveal.isNew ? 'You hatched ' + rn + '!' : 'It is ' + rn + ' again!'))));
                 if (S.reveal.refund) {
                     r.appendChild(el('span', 'sold', 'Repeat sold: +' + pct(S.reveal.sold) + '% luck for your next egg'));
-                    r.appendChild(el('span', 'hint', 'Your ' + EGG_COST + ' sparks came back too. Try another egg!'));
+                    r.appendChild(el('span', 'hint', 'Your ' + EGG_COST + ' sparks fly back to the jar. Try another egg!'));
                 } else r.appendChild(el('span', 'hint', S.reveal.rare && !S.reveal.isNew ? 'A new shimmering twin for your Collection.' : 'Find it under Blends on any stage.'));
                 if (S.reveal.used > 0) r.appendChild(el('span', 'hint', 'That egg had +' + pct(S.reveal.used) + '% luck.'));
             } else {
-                r.appendChild(el('span', '', 'Twinkle! You already have every blend, so your sparks came back.'));
+                r.appendChild(el('span', 'msg', 'Twinkle! You already have every blend, so your sparks came back.'));
             }
             box.appendChild(r);
-            if (S.reveal.id) burst(r);
+            if (S.reveal.id && first && (S.reveal.isNew || S.reveal.rare)) { burst(r); w.setTimeout(function () { burst(r); }, 280); }
         }
         if (S.nest) {
             e = el('button', 'egg warm');
@@ -1867,6 +1878,42 @@
         }, Math.round(HATCH_ANIM_MS * 0.6));
         w.setTimeout(hatch, HATCH_ANIM_MS);
     }
+    function reducedMotion() { try { return !!(w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+    // A repeat is sold for sparks: the friend dissolves, a star flies to the sparks counter, the counter ticks up and pulses.
+    // The sparks are already added in S.sparks. S.sparkHold only holds the SHOWN number back until the star lands.
+    function releaseHold() {
+        var step;
+        S.sparkHold = Math.max(0, S.sparkHold);
+        step = function () {
+            if (S.sparkHold <= 0) { updateSparkUI(); return; }
+            S.sparkHold--;
+            updateSparkUI(); pulseSparks();
+            chime([96 + (EGG_COST - S.sparkHold) * 2]);
+            w.setTimeout(step, 150);
+        };
+        step();
+    }
+    function playSparkReturn() {
+        var rv = $('nestReveal'), img = rv ? rv.querySelector('.revpic img') : null, pill = $('screenCollect').querySelector('.sparkpill'), star, a, b, dx, dy;
+        if (!rv || !pill || reducedMotion()) { S.sparkHold = 0; updateSparkUI(); pulseSparks(); return; }
+        a = (img || rv).getBoundingClientRect();
+        b = pill.getBoundingClientRect();
+        w.setTimeout(function () {
+            if (img) img.classList.add('dissolve');
+            star = el('span', 'sico flystar', '');
+            star.setAttribute('aria-hidden', 'true');
+            star.style.left = Math.round(a.left + a.width / 2 - 16) + 'px';
+            star.style.top = Math.round(a.top + a.height / 2 - 16) + 'px';
+            d.body.appendChild(star);
+            w.setTimeout(function () {
+                var pb = pill.getBoundingClientRect();
+                dx = Math.round(pb.left + pb.width / 2 - (a.left + a.width / 2)); dy = Math.round(pb.top + pb.height / 2 - (a.top + a.height / 2));
+                star.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(0.7) rotate(300deg)';
+                star.className += ' go';
+            }, 650);
+            w.setTimeout(function () { if (star.parentNode) star.parentNode.removeChild(star); releaseHold(); }, 650 + 800);
+        }, 900);
+    }
     function tierOfId(id) { return E.tierOf(id, w.NightliteTiers); }
     function pct(v) { return String(Math.round(v * 10) / 10); }
     // The egg rolls a tier first (see js/eggs.js), then a blend of that tier. A repeat is "sold": the sparks come back and it
@@ -1874,11 +1921,13 @@
     function hatch() {
         var bl = blendList(), pick, rare = false, newRare = false, refund = false, i, items = [], look = S.nest, boost, used, sold = 0, kind;
         if (!S.nest) { S.hatching = false; return; }       // nothing in the nest (already hatched): never roll a free friend
+        var fx = S.screen === 'collect' && !reducedMotion();
         S.nest = null;
         S.hatching = false;
         if (!bl.length) {
             S.sparks = Math.min(SPARK_CAP, S.sparks + EGG_COST);
             S.reveal = { id: null };
+            if (fx) S.sparkHold = EGG_COST;
         } else {
             kind = E.kindById(look && look.kind);
             boost = kind.boost;
@@ -1890,14 +1939,19 @@
             rare = R.roll(w.Math.random, S.rareOn);
             if (rare && !S.rares[R.rareId(pick.id)]) { S.rares[R.rareId(pick.id)] = true; newRare = true; }
             refund = !pick.isNew && !newRare;
-            if (refund) { S.sparks = Math.min(SPARK_CAP, S.sparks + EGG_COST); sold = E.sellLuck(pick.tier); S.luck = E.addLuck(0, sold); }
+            if (refund) { S.sparks = Math.min(SPARK_CAP, S.sparks + EGG_COST); sold = E.sellLuck(pick.tier); S.luck = E.addLuck(0, sold); if (fx) S.sparkHold = EGG_COST; }
             S.reveal = { id: pick.id, rare: rare, isNew: pick.isNew, refund: refund, tier: pick.tier, sold: sold, used: used };
             toast(refund ? 'Same friend again, ' + charById[pick.id].name + '. Sparks back and +' + pct(sold) + '% luck!' : 'Your egg hatched: ' + (rare ? 'a shimmering ' : '') + charById[pick.id].name + '!');
         }
-        chime(rare || (pick && pick.tier >= 4) ? [84, 88, 91, 96, 100, 103] : [84, 88, 91, 96]);
+        if (refund || !pick) chime([84, 88]);                                              // a repeat: a soft two note chime, the star chimes on arrival
+        else chime(rare || pick.tier >= 4 ? [76, 79, 84, 88, 91, 96, 100, 103] : [76, 79, 84, 88, 91, 96]);   // a new friend: a happy run up
         if (w.FongCheer && pick && (pick.isNew || newRare)) w.FongCheer.cheer('big');
         updateSparkUI(); saveProgress();
-        if (S.screen === 'collect') renderCollect();
+        if (S.screen === 'collect') {
+            renderCollect();
+            announce(!pick ? 'Twinkle. You have every blend, so the sparks come back.' : (refund ? charById[pick.id].name + ' again. ' + EGG_COST + ' sparks come back.' : (rare ? 'A shimmering ' : 'New friend! ') + charById[pick.id].name + ', ' + seasonText(charById[pick.id]) + '.'));
+            if (S.sparkHold) playSparkReturn();
+        }
         else if (S.screen === 'world') renderTiles();
         else if (S.screen === 'pot') renderPot();       // the new blend joins the pot tray
     }
@@ -2129,7 +2183,7 @@
         loadSharedMix();
 
         // Test/debug hook (not used by the UI).
-        w.Nightlite = { state: S, hatch: hatch, saveProgress: saveProgress, loadProgress: loadProgress, worlds: worlds, addChar: addChar, ensureCtx: ensureCtx, voices: voices, enterWorld: enterWorld, tick: tick, charById: charById, model: model, potPick: potPick, mixPot: mixPot, shareUrl: shareUrl, renderStage: renderStage, loadMix: loadMix, saveMix: saveMix, removeAt: removeAt, undo: undo, clearAll: clearAll, warmEgg: warmEgg, getEgg: getEgg };
+        w.Nightlite = { state: S, hatch: hatch, saveProgress: saveProgress, loadProgress: loadProgress, worlds: worlds, addChar: addChar, ensureCtx: ensureCtx, voices: voices, enterWorld: enterWorld, tick: tick, charById: charById, model: model, potPick: potPick, mixPot: mixPot, shareUrl: shareUrl, renderStage: renderStage, loadMix: loadMix, saveMix: saveMix, removeAt: removeAt, undo: undo, clearAll: clearAll, reducedMotion: reducedMotion, warmEgg: warmEgg, getEgg: getEgg };
     }
 
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();
