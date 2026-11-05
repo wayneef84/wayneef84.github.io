@@ -27,7 +27,7 @@
     var WISH_GIVES = 6;            // "Wish on a star": free at any time, no timer
     var EGG_COST = 3;              // an egg costs 3 sparks
     var HATCH_SECS = 12;           // an egg hatches in about 12 seconds of looking at the game
-    var WARM_SHAVE = 3;            // each tap on the egg warms it: 3 seconds off
+    // Each tap on the egg rolls a grade (Perfect, Great, Good, Nice) in js/eggs.js (TAP_GRADES). Every grade takes time off, none adds any.
     var HATCH_ANIM_MS = 1500;      // crack and pop before the reveal
     var GAME_VERSION = 'v0.6.0';   // the game version, written into every save as "app" (keep in step with js/catalog.js and INFO.md)
     var WHATS_NEW = [
@@ -1645,7 +1645,7 @@
 
     // ---- Collection: nest, Discovery book, blends you own
     // The nest holds one egg at a time. An egg costs EGG_COST sparks. It hatches by itself after about HATCH_SECS
-    // seconds while the game is open and visible, and every tap on it warms it up (WARM_SHAVE seconds sooner). Waiting is optional.
+    // seconds while the game is open and visible, and every tap on it warms it up (a few seconds sooner, by tap grade). Waiting is optional.
     function unownedBlends() {
         var out = [], i, bl = blendList();
         for (i = 0; i < bl.length; i++) if (!S.owned[bl[i].id]) out.push(bl[i]);
@@ -1783,27 +1783,57 @@
         chime([72, 76]);
         updateSparkUI(); saveProgress(); renderNest();
     }
+    // Screen reader announcement (polite live region next to the nest)
+    function announce(text) {
+        var n = $('nestLive');
+        if (n) { n.textContent = ''; w.setTimeout(function () { n.textContent = text; }, 30); }
+    }
+    var TAP_NOTES = { nice: [72], good: [76, 79], great: [79, 83, 86], perfect: [84, 88, 91, 96, 100, 103] };
+    var TAP_BURST = { nice: 6, good: 8, great: 12, perfect: 18 };
+    // The floating label, sound and look of one tap, all by grade
+    function tapFx(g, host) {
+        var box = $('nestBox'), lab = el('span', 'tapfx g-' + g.id, g.label);
+        lab.setAttribute('aria-hidden', 'true');
+        if (box) {
+            box.appendChild(lab);
+            w.setTimeout(function () { if (lab.parentNode) lab.parentNode.removeChild(lab); }, 1300);
+        }
+        var bump = Math.round(nestWarmth() * 12);
+        chime(g.id === 'perfect' ? TAP_NOTES.perfect : TAP_NOTES[g.id].map(function (n) { return n + bump; }));
+        if (host) miniBurst(host, TAP_BURST[g.id], g.id);
+    }
     function warmEgg() {
+        var g, e;
         if (!S.nest || S.hatching) return;
         ensureCtx();
-        S.nest.left = Math.max(0, S.nest.left - WARM_SHAVE);
-        chime([72 + Math.round(nestWarmth() * 14)]);      // the note climbs as the egg warms up
-        if (S.nest.left <= 0) { startHatch(); return; }
-        var e = $('eggBtn');
+        g = E.rollTap(w.Math.random);
+        e = $('eggBtn');
+        if (e) { e.classList.remove('tapped', 'tap-nice', 'tap-good', 'tap-great', 'tap-perfect'); void e.offsetWidth; e.classList.add('tapped', 'tap-' + g.id); }
+        tapFx(g, e);
+        if (g.instant) {
+            S.nest.left = 0;
+            announce('Perfect! The egg hatches right now.');
+            startHatch(true);
+            return;
+        }
+        S.nest.left = Math.max(0, S.nest.left - g.shave);
+        announce(g.label.replace('!', '') + '. ' + g.shave + ' seconds sooner.');
+        if (S.nest.left <= 0) { startHatch(true); return; }
         if (e) {
+            var cls = e.className;
             e.innerHTML = eggSvg(nestWarmth());
-            e.classList.remove('tapped'); void e.offsetWidth; e.classList.add('tapped');
-            miniBurst(e);
+            e.className = cls;
         }
         updateNestLive();
         saveProgress();
     }
     // A few sparkles from the egg on every warm tap
-    function miniBurst(host) {
-        var b = el('span', 'burst small'), i, p, a;
-        for (i = 0; i < 6; i++) {
+    function miniBurst(host, n, grade) {
+        var b = el('span', 'burst small' + (grade ? ' g-' + grade : '')), i, p, a;
+        n = n || 6;
+        for (i = 0; i < n; i++) {
             p = el('i');
-            a = (i / 6) * 6.2832 + w.Math.random();
+            a = (i / n) * 6.2832 + w.Math.random();
             p.style.setProperty('--dx', Math.round(Math.cos(a) * 46) + 'px');
             p.style.setProperty('--dy', Math.round(Math.sin(a) * 46 - 10) + 'px');
             b.appendChild(p);
@@ -1813,7 +1843,7 @@
     }
     // Hatching: the egg shakes and glows, splits in two, sparkles fly, then the new friend is revealed.
     // Away from the Collection screen (or when it cannot be shown) it just hatches.
-    function startHatch() {
+    function startHatch(quiet) {
         var e = S.screen === 'collect' ? $('eggBtn') : null, box;
         if (S.hatching || !S.nest) return;
         if (!e) { hatch(); return; }
@@ -1823,7 +1853,7 @@
         e.innerHTML = eggSvg(1, false, eggLook());
         e.className = 'egg hatching';
         e.disabled = true;
-        chime([76, 79, 83]);
+        if (!quiet) chime([76, 79, 83]);
         w.setTimeout(function () {
             box = $('nestBox');
             if (S.screen === 'collect' && box && $('eggBtn') === e) {
@@ -2099,7 +2129,7 @@
         loadSharedMix();
 
         // Test/debug hook (not used by the UI).
-        w.Nightlite = { state: S, hatch: hatch, saveProgress: saveProgress, loadProgress: loadProgress, worlds: worlds, addChar: addChar, ensureCtx: ensureCtx, voices: voices, enterWorld: enterWorld, tick: tick, charById: charById, model: model, potPick: potPick, mixPot: mixPot, shareUrl: shareUrl, renderStage: renderStage, loadMix: loadMix, saveMix: saveMix, removeAt: removeAt, undo: undo, clearAll: clearAll };
+        w.Nightlite = { state: S, hatch: hatch, saveProgress: saveProgress, loadProgress: loadProgress, worlds: worlds, addChar: addChar, ensureCtx: ensureCtx, voices: voices, enterWorld: enterWorld, tick: tick, charById: charById, model: model, potPick: potPick, mixPot: mixPot, shareUrl: shareUrl, renderStage: renderStage, loadMix: loadMix, saveMix: saveMix, removeAt: removeAt, undo: undo, clearAll: clearAll, warmEgg: warmEgg, getEgg: getEgg };
     }
 
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();

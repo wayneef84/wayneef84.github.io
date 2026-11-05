@@ -418,3 +418,26 @@ button.ocard:focus-visible { outline: 4px solid var(--text); outline-offset: 2px
 .ocard .sbadge, .ptile .sbadge { top: auto; bottom: 22px; right: 4px; }
 .ptile .sbadge { bottom: 20px; right: 2px; }
 .cl-fr .sbadge, .reveal .sbadge, .namecard .sbadge { position: static; display: inline-block; }
+
+/* v0.7.0 tap quality: floating label, per-grade look. Nothing ever costs time. */
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.nest { position: relative; }
+.tapfx { position: absolute; left: 50%; top: -8px; z-index: 6; transform: translateX(-50%); font-weight: 900; font-size: 1.5rem; line-height: 1; padding: 3px 12px; border-radius: 14px; pointer-events: none;
+    background: rgba(10, 8, 30, 0.82); color: #fff; border: 2px solid #fff; animation: tapfloat 1.2s ease-out forwards; white-space: nowrap; }
+.tapfx.g-nice { color: #fff; border-color: #cfe3ff; font-size: 1.2rem; }
+.tapfx.g-good { color: #bff5c0; border-color: #7ed17a; }
+.tapfx.g-great { color: #9fd0ff; border-color: #6aa8ff; font-size: 1.7rem; }
+.tapfx.g-perfect { color: #ffe066; border-color: #ffd23f; font-size: 2rem; box-shadow: 0 0 18px #ffd23f; animation: tapfloatBig 1.3s ease-out forwards; }
+@keyframes tapfloat { 0% { transform: translate(-50%, 14px) scale(0.7); opacity: 0; } 20% { transform: translate(-50%, 0) scale(1.1); opacity: 1; } 100% { transform: translate(-50%, -34px) scale(1); opacity: 0; } }
+@keyframes tapfloatBig { 0% { transform: translate(-50%, 14px) scale(0.5); opacity: 0; } 25% { transform: translate(-50%, -4px) scale(1.35); opacity: 1; } 60% { opacity: 1; } 100% { transform: translate(-50%, -46px) scale(1.1); opacity: 0; } }
+.nest .egg.tap-nice svg { animation: wobbleFast 0.4s ease-out; }
+.nest .egg.tap-good svg { animation: wobbleBig 0.45s ease-out; }
+.nest .egg.tap-great svg { animation: wobbleBig 0.5s ease-out; filter: drop-shadow(0 0 10px #6aa8ff); }
+.nest .egg.tap-perfect svg { animation: shakeHatch 0.12s linear infinite; filter: drop-shadow(0 0 18px #ffd23f); }
+.burst.g-good i { background: #bff5c0; box-shadow: 0 0 8px 2px rgba(126, 209, 122, 0.9); }
+.burst.g-great i { background: #bcdcff; box-shadow: 0 0 9px 3px rgba(106, 168, 255, 0.9); width: 9px; height: 9px; }
+.burst.g-perfect i { background: #ffe066; box-shadow: 0 0 12px 4px rgba(255, 210, 63, 0.95); width: 11px; height: 11px; animation-duration: 1s; }
+@media (prefers-reduced-motion: reduce) {
+    .tapfx, .tapfx.g-perfect { animation: none; }
+    .nest .egg.tap-nice svg, .nest .egg.tap-good svg, .nest .egg.tap-great svg, .nest .egg.tap-perfect svg { animation: none; }
+}

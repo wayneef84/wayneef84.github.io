@@ -26,6 +26,15 @@
     var EGG_COLORS = ['#fbf0d8', '#f9d6e2', '#d3e8ff', '#d6f3d2', '#e6d9ff', '#ffe3c2', '#cdf1ee', '#fde9a8'];
     var EGG_PATTERNS = 3;                                          // spots, stripes, zigzag (pattern egg only)
 
+    // Tap quality (invented here, v0.7.0). Each warm tap rolls a grade. Every grade takes time OFF (shave, seconds), never adds any.
+    // Perfect (8%) hatches the egg at once. Average with the default weights: about 4.1 taps for a 12 second egg (v0.6.0: 4 taps of 3 s).
+    var TAP_GRADES = [
+        { id: 'perfect', label: 'Perfect!', w: 8, shave: 0, instant: true },
+        { id: 'great', label: 'Great!', w: 17, shave: 4 },
+        { id: 'good', label: 'Good!', w: 30, shave: 3 },
+        { id: 'nice', label: 'Nice', w: 45, shave: 2 }
+    ];
+    function rollTap(rnd) { return TAP_GRADES[rollIndex(rnd, TAP_GRADES.map(function (g) { return g.w; }))]; }
     function tierOf(id, map) {
         var t = map && Object.prototype.hasOwnProperty.call(map, id) ? map[id] : 1;
         return (t >= 1 && t <= 6 && t === Math.floor(t)) ? t : 1;
@@ -92,7 +101,7 @@
     function sellLuck(tier) { return SELL_LUCK[(tier >= 1 && tier <= 6 ? tier : 1) - 1]; }
     function addLuck(have, gain) { return Math.min(LUCK_CAP, Math.max(0, (have || 0) + gain)); }
 
-    w.NightliteEggs = { TIER_ODDS: TIER_ODDS, TIER_NAMES: TIER_NAMES, TIER_COLORS: TIER_COLORS, SELL_LUCK: SELL_LUCK, LUCK_CAP: LUCK_CAP, EGG_KINDS: EGG_KINDS,
+    w.NightliteEggs = { TIER_ODDS: TIER_ODDS, TIER_NAMES: TIER_NAMES, TIER_COLORS: TIER_COLORS, SELL_LUCK: SELL_LUCK, LUCK_CAP: LUCK_CAP, EGG_KINDS: EGG_KINDS, TAP_GRADES: TAP_GRADES, rollTap: rollTap,
                         EGG_COLORS: EGG_COLORS, EGG_PATTERNS: EGG_PATTERNS, tierOf: tierOf, odds: odds, rollBlend: rollBlend, rollEgg: rollEgg,
                         kindById: kindById, isKind: isKind, sellLuck: sellLuck, addLuck: addLuck };
 })(window);
