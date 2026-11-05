@@ -167,3 +167,6 @@ Every blend you own can show up in up to 6 looks, one per rarity level (grey, gr
 
 ### Portrait and reel (v0.8.0)
 Tap a friend in the Collection to open its portrait. Under the picture is a small reel: tap the up and down buttons, press the arrow keys or swipe to spin through the 6 looks (grey, green, blue, purple, gold, red). Looks you have are in color. Looks you do not have yet are dimmed, with a lock and the words "Locked". Each look adds something to the picture and they stack: a soft glow ring, a second ring with sparkles, a golden halo, a ribbon bow, and at the top look orbiting stars. The names are color names only, no grade words. The reel starts on your best look.
+
+### Checklist (v0.8.0)
+A screen of its own, opened from a button on the Collection (which keeps just the "X of Y" total). At the top: "X of Y found". Then one row per season, newest first ("Season 1: A of B"). Tap a row to open it: found friends in color, friends not found yet as dim outlines with a "?" and the words "Not found yet". Seasons come from each friend's `season` number, so Season 2 appears on top by itself once it has friends. The 12 base friends count as found from the start.

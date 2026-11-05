@@ -510,3 +510,18 @@ button.ocard:focus-visible { outline: 4px solid var(--text); outline-offset: 2px
 .reeldots { letter-spacing: 2px; min-width: 6.5em; text-align: left; }
 .reelname { flex: 1; text-align: left; }
 @media (prefers-reduced-motion: reduce) { .pf-pic.spin-up img, .pf-pic.spin-down img { animation: none; } }
+
+/* ---- v0.8.0: checklist screen */
+.check-all { margin: 0; font-size: 1.5rem; }
+.checkbox { display: flex; flex-direction: column; gap: 10px; }
+.cseason { background: var(--panel); border-radius: 18px; overflow: hidden; }
+.seasonbtn { width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 16px; background: transparent; color: var(--text); border: 3px solid transparent; border-radius: 18px; font: inherit; font-size: 1.1rem; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+.seasonbtn:focus-visible { outline: 4px solid var(--text); outline-offset: -4px; }
+.seasonbtn[aria-expanded="true"] { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom-color: rgba(255, 255, 255, 0.2); }
+.checkpanel[hidden] { display: none; }
+.checklist { list-style: none; margin: 0; padding: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.citem { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 14px; background: var(--slot); font-size: 0.72rem; font-weight: 800; text-align: center; min-height: 92px; justify-content: flex-end; }
+.citem img { width: 100%; height: 58px; object-fit: contain; }
+.citem.cmissing { background: transparent; border: 3px dashed rgba(255, 255, 255, 0.4); }
+.citem.cmissing img { filter: brightness(0) drop-shadow(0 0 2px rgba(255, 255, 255, 0.7)); opacity: 0.35; }
+.citem .cq { position: absolute; top: 14px; left: 0; right: 0; font-size: 1.8rem; font-weight: 900; opacity: 0.8; }

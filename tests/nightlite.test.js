@@ -49,6 +49,7 @@ function loadWindow(randomFn, withApp, hook) {
     vm.runInContext(read('changelog.js'), ctx, { filename: 'changelog.js' });
     vm.runInContext(read('eggs.js'), ctx, { filename: 'eggs.js' });
     vm.runInContext(read('drops.js'), ctx, { filename: 'drops.js' });
+    vm.runInContext(read('checklist.js'), ctx, { filename: 'checklist.js' });
     vm.runInContext(read('layout.js'), ctx, { filename: 'layout.js' });
     if (hook) hook(win);
     if (withApp) vm.runInContext(read('app.js'), ctx, { filename: 'app.js' });
@@ -751,3 +752,31 @@ console.log('nightlite tests passed (' + checked + ' recipe orders, ' + model.re
     assert.ok(saved.rar && Object.keys(saved.rar).length === Object.keys(hs.rar).length);
 })();
 console.log('v0.8.0 drops and bag checks passed');
+
+// ---- v0.8.0: checklist (counts, newest season first, season 2 just works)
+(function () {
+    var wc = loadWindow(null, false), CK = wc.NightliteChecklist, chars = [], have = {}, c;
+    ['a', 'b', 'c'].forEach(function (id) { chars.push({ id: id, season: 1 }); });
+    chars.push({ id: 'd', season: 2 }); chars.push({ id: 'e', season: 2 }); chars.push({ id: 'f' }); chars.push({ id: 'g', season: 'x' });
+    have = { a: 1, d: 1, e: 1, g: 1 };
+    c = CK.checklist(chars, function (ch) { return have[ch.id]; });
+    assert.strictEqual(c.total, 7); assert.strictEqual(c.found, 4);
+    same(c.seasons.map(function (s) { return s.season; }), [2, 1], 'newest season first');
+    same(c.seasons.map(function (s) { return s.found + '/' + s.total; }), ['2/2', '2/5'], 'a bad or missing season counts as Season 1');
+    same(c.seasons[1].items.map(function (i) { return i.id + (i.have ? '+' : '-'); }), ['a+', 'b-', 'c-', 'f-', 'g+'], 'items keep their order');
+    c = CK.checklist([], function () { return true; }); assert.strictEqual(c.total, 0); same(c.seasons, []);
+    // the real game: 54 creatures, all Season 1, base friends always found
+    store = {}; var ga = loadWindow(seeded(41), true), gs = ga.Nightlite.state, all = [], k;
+    for (k in ga.Nightlite.charById) if (!ga.Nightlite.charById[k].rare) all.push(ga.Nightlite.charById[k]);
+    assert.strictEqual(all.length, 54);
+    c = ga.NightliteChecklist.checklist(all, function (ch) { return !ch.isBlend || gs.owned[ch.id]; });
+    assert.strictEqual(c.total, 54); assert.strictEqual(c.found, 12); assert.strictEqual(c.seasons.length, 1);
+    gs.owned.mossweave = true;
+    c = ga.NightliteChecklist.checklist(all, function (ch) { return !ch.isBlend || gs.owned[ch.id]; });
+    assert.strictEqual(c.found, 13);
+    // a creature given season 2 makes a new row on top
+    all[0].season = 2;
+    c = ga.NightliteChecklist.checklist(all, function () { return false; });
+    same(c.seasons.map(function (s) { return s.season + ':' + s.total; }), ['2:1', '1:53']);
+})();
+console.log('v0.8.0 checklist checks passed');

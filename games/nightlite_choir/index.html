@@ -90,6 +90,11 @@
                 <div id="nestBox" class="nest"></div>
                 <p id="nestLive" class="sr" role="status" aria-live="polite"></p>
             </section>
+            <section class="card" aria-label="Checklist">
+                <h2>Checklist <span id="checkCount" class="count"></span></h2>
+                <p class="hint" id="checkTotal">Every friend by season, found and still hiding.</p>
+                <button class="btn primary wide" type="button" id="checkBtn" data-act="check"><span class="ico">&#9745;&#65039;</span><span class="lbl">Open the checklist</span></button>
+            </section>
             <section class="card" aria-label="Mixing pot">
                 <h2>Mixing pot</h2>
                 <p class="hint">Pick 2 to 5 friends and mix them. Your friends always stay with you.</p>
@@ -118,6 +123,21 @@
     </section>
 
     <!-- Screen 4: the Mixing pot -->
+    <section id="screenCheck" class="screen" aria-label="Checklist" hidden>
+        <header class="bar top">
+            <span class="top-left"><a class="btn" href="../../index.html" id="homeBtn5" aria-label="Home"><span class="ico">&#127968;</span><span class="lbl">Home</span></a><button class="btn gearBtn" type="button" aria-label="Settings" aria-haspopup="dialog"><span class="ico">&#9881;&#65039;</span></button></span>
+            <h1>Checklist</h1>
+            <button class="btn" id="backBtn5" type="button" aria-label="Go back">&#8592; Back</button>
+        </header>
+        <main class="coll-wrap">
+            <section class="card" aria-label="Total">
+                <h2 id="checkAll" class="check-all"></h2>
+                <p class="hint">Newest season first. Tap a season to see who is found. Friends you have not found yet show as dim outlines.</p>
+            </section>
+            <div id="checkBox" class="checkbox"></div>
+        </main>
+    </section>
+
     <section id="screenPot" class="screen" aria-label="Mixing pot" hidden>
         <header class="bar top">
             <span class="top-left"><a class="btn" href="../../index.html" id="homeBtn4" aria-label="Home"><span class="ico">&#127968;</span><span class="lbl">Home</span></a><button class="btn gearBtn" type="button" aria-label="Settings" aria-haspopup="dialog"><span class="ico">&#9881;&#65039;</span></button></span>
@@ -246,6 +266,7 @@
     <script src="js/changelog.js"></script>
     <script src="js/eggs.js"></script>
     <script src="js/drops.js"></script>
+    <script src="js/checklist.js"></script>
     <script src="js/layout.js"></script>
     <script src="../../js/cheer.js"></script>
     <script src="../../js/gamesaves.js"></script>

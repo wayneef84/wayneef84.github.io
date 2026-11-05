@@ -54,7 +54,7 @@
 
     var S = { world: null, slots: [], vol: 0.7, muted: false, screen: 'doors', bpm: 90,
               sparks: 0, sparkHold: 0, luck: 0, eggsSeen: {}, owned: {}, rar: {}, keepRar: {}, found: {}, rares: {}, rareOn: true, nest: null, playSecs: 0, hatching: false, saveApp: null, saveNewer: false, keep: { blends: [], found: [], rares: [] },
-              view: 'garden', back: [], pot: [null, null, null, null, null], reveal: null, suggest: [], showSuggest: false, bookPage: 1 };
+              view: 'garden', checkOpen: {}, back: [], pot: [null, null, null, null, null], reveal: null, suggest: [], showSuggest: false, bookPage: 1 };
     S.stages = { garden: [], attic: [], observatory: [] };     // one stage per world, kept while the page is open
     S.slots = S.stages.garden;                                 // alias of the active world's stage array (set in enterWorld)
     var history = [];
@@ -1448,12 +1448,13 @@
     }
 
     function showScreen(name) {
-        var isWorld = !(name === 'doors' || name === 'collect' || name === 'pot');
+        var isWorld = !(name === 'doors' || name === 'collect' || name === 'pot' || name === 'check');
         S.screen = isWorld ? 'world' : name;
         $('screenDoors').hidden = (name !== 'doors');
         $('screenWorld').hidden = !isWorld;
         $('screenCollect').hidden = (name !== 'collect');
         $('screenPot').hidden = (name !== 'pot');
+        $('screenCheck').hidden = (name !== 'check');
         d.body.className = isWorld ? 'screen-world world-' + name : 'screen-' + name;
         $('toast').className = 'toast';
         stopPreview();
@@ -1510,7 +1511,7 @@
         if (e.altKey || e.ctrlKey || e.metaKey) return;
         var k = e.key, tag = d.activeElement ? d.activeElement.tagName : '';
         if (tag === 'INPUT' && k !== 'Escape') return;
-        if (S.screen === 'collect' || S.screen === 'pot') { if (k === 'Escape') goBack(); return; }
+        if (S.screen === 'collect' || S.screen === 'pot' || S.screen === 'check') { if (k === 'Escape') goBack(); return; }
         if (S.screen !== 'world') return;
         var lk = k.toLowerCase(), n;
         if (k === 'Escape') leaveWorld();
@@ -1535,7 +1536,7 @@
         if (from === 'world') stopAllVoices();      // like leaving a world: the stage is kept, the sound pauses
         if (from === 'world' || from === 'doors') { applyTheme(DOOR_THEME); buildGlow(10); }
         showScreen(name);
-        if (name === 'collect') renderCollect(); else renderPot();
+        if (name === 'collect') renderCollect(); else if (name === 'check') renderCheck(); else renderPot();
     }
     function resumeWorld() {
         showScreen(S.world.id);
@@ -1548,12 +1549,13 @@
         if (to === 'world') { resumeWorld(); return; }
         if (to === 'doors') { showScreen('doors'); return; }
         showScreen(to);
-        if (to === 'collect') renderCollect(); else renderPot();
+        if (to === 'collect') renderCollect(); else if (to === 'check') renderCheck(); else renderPot();
     }
     function doAct(act) {
         if (act === 'wish') { wish(); if (S.screen === 'collect') renderNest(); }
         else if (act === 'collect') openScreen('collect');
         else if (act === 'pot') openScreen('pot');
+        else if (act === 'check') openScreen('check');
         else if (act === 'cheers') { if (w.FongCheer) w.FongCheer.openSettings(); }
     }
 
@@ -2100,7 +2102,58 @@
         renderBook();
         renderOwned();
         renderEggBook();
+        renderCheckTotal();
         updateSparkUI();
+    }
+    // ---- Checklist (v0.8.0): its own screen. Collection keeps only the total and a button. Data: js/checklist.js, seasons from each creature.
+    function checkChars() {
+        var out = [], id;
+        for (id in charById) if (charById.hasOwnProperty(id) && !charById[id].rare) out.push(charById[id]);
+        return out;
+    }
+    function checkData() { return w.NightliteChecklist.checklist(checkChars(), haveChar); }
+    function renderCheckTotal() {
+        var c = checkData(), n = $('checkCount');
+        if (n) n.textContent = c.found + ' of ' + c.total;
+    }
+    function renderCheck() {
+        var c = checkData(), box = $('checkBox'), i;
+        $('checkAll').textContent = c.found + ' of ' + c.total + ' found';
+        box.innerHTML = '';
+        for (i = 0; i < c.seasons.length; i++) {
+            (function (sr) {
+                var open = !!S.checkOpen[sr.season], sec = el('section', 'cseason'), pid = 'checkPanel' + sr.season, hb, ul2, panel, j, it, ch, im, li, have;
+                hb = el('button', 'seasonbtn');
+                hb.type = 'button'; hb.id = 'checkHead' + sr.season;
+                hb.setAttribute('aria-expanded', open ? 'true' : 'false');
+                hb.setAttribute('aria-controls', pid);
+                hb.appendChild(el('span', 'sname', 'Season ' + sr.season + ': ' + sr.found + ' of ' + sr.total));
+                hb.appendChild(el('span', 'chev', open ? '\u25B2' : '\u25BC')).setAttribute('aria-hidden', 'true');
+                panel = el('div', 'checkpanel'); panel.id = pid; panel.hidden = !open;
+                panel.setAttribute('role', 'region'); panel.setAttribute('aria-labelledby', hb.id);
+                ul2 = el('ul', 'checklist');
+                for (j = 0; j < sr.items.length; j++) {
+                    it = sr.items[j]; ch = chOf(it.id); have = it.have;
+                    li = el('li', 'citem ' + (have ? 'cfound' : 'cmissing'));
+                    im = el('img'); im.alt = ''; im.draggable = false; im.src = imgSrc(ch, have && ch.isBlend ? topLevel(ch.id) : 0);
+                    li.appendChild(im);
+                    if (!have) li.appendChild(el('span', 'cq', '?'));
+                    li.appendChild(el('span', 'cname', have ? ch.name : 'Not found yet'));
+                    li.setAttribute('aria-label', have ? ch.name + ', found' : 'A friend not found yet');
+                    ul2.appendChild(li);
+                }
+                panel.appendChild(ul2);
+                hb.onclick = function () {
+                    var now = hb.getAttribute('aria-expanded') !== 'true';
+                    S.checkOpen[sr.season] = now;
+                    hb.setAttribute('aria-expanded', now ? 'true' : 'false');
+                    hb.lastChild.textContent = now ? '\u25B2' : '\u25BC';
+                    panel.hidden = !now;
+                };
+                sec.appendChild(hb); sec.appendChild(panel);
+                box.appendChild(sec);
+            })(c.seasons[i]);
+        }
     }
     // Eggs found: every kind of egg. A kind you have not seen is a "?". A found one shows its look and its luck bonus.
     function renderEggBook() {
@@ -2405,6 +2458,7 @@
         $('doorsBtn').onclick = leaveWorld;
         $('backBtn3').onclick = goBack;
         $('backBtn4').onclick = goBack;
+        $('backBtn5').onclick = goBack;
         $('mixBtn').onclick = mixPot;
         $('matchBtn').onclick = matchStage;
         $('canBtn').onclick = showSuggestions;

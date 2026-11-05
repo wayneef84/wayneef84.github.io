@@ -74,7 +74,7 @@ var SAVE = JSON.stringify({ v: 6, app: 'v0.7.0', sparks: 30, blends: ['mossweave
     page = await newPage();
     await openCollection(page);
     if (await page.locator('#checkBtn').count()) {
-        assert((await page.textContent('#checkTotal')).match(/^\d+ of \d+/), 'collection shows the total');
+        assert((await page.textContent('#checkCount')).match(/^\d+ of \d+/), 'collection shows the total');
         await page.click('#checkBtn');
         await page.waitForSelector('#screenCheck:not([hidden])');
         await page.screenshot({ path: SHOTS + '/nl-checklist.png' });
