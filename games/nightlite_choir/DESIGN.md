@@ -1,6 +1,6 @@
 # Nightlite Choir+: Design
 
-Status: milestones 1 (Night Garden), 2a (Toy Attic), 2b (Star Observatory) and 3 (sparks, eggs, Mixing pot, 6 blends) built. Written 2026-10-28, updated 2026-10-29.
+Status: milestones 1 (Night Garden), 2a (Toy Attic), 2b (Star Observatory) and 3 (sparks, eggs, Mixing pot, 6 blends) built. Written 2026-10-28, updated 2026-11-04 (v0.7.0 polish: tap grades, reveal, seasons, Changelog).
 
 ## Concept
 A cozy collect-and-arrange music game for a young child. Little creatures hatch from eggs. Each one sings a short loop. Put them on a stage and the loops layer into a song. Standalone web game, no accounts, no network, no ads, no purchases.
@@ -67,7 +67,7 @@ All numbers are ours and live as constants at the top of `js/app.js`.
 |---|---|
 | Sparks | A free counter. +1 spark for every 8 seconds that two or more creatures stand on the stage and the page is visible. Cap 99. Nothing accrues while the tab is hidden or closed. No daily bonus, no login streak, no countdown, nothing to miss or lose. |
 | Wish on a star | A free button (door screen, every world, Collection): +6 sparks at any time, no timer. So a child can never get stuck. At 99 it says the jar is full. |
-| Egg | (see Tiers, luck and eggs below) 3 sparks puts one egg in the nest (one egg at a time). It hatches by itself after about 12 seconds that the game is open and visible. Tapping the egg warms it: each tap takes 3 seconds off, with sparkles and a rising note. Waiting is optional. The hatch is animated (shake, split, sparkles). It hatches any blend, 3 times as likely to be one the child does not own. A repeat gives the 3 sparks back. A shimmering twin is 1 in 10 from an egg and from the pot. |
+| Egg | (see Tiers, luck and eggs below) 3 sparks puts one egg in the nest (one egg at a time). It hatches by itself after about 12 seconds that the game is open and visible. Tapping the egg warms it: each tap rolls a grade and takes time off (see Egg tap quality below). Waiting is optional. The hatch is animated (shake, split, sparkles). It hatches any blend, 3 times as likely to be one the child does not own. A repeat gives the 3 sparks back. A shimmering twin is 1 in 10 from an egg and from the pot. |
 | Mixing pot | The pot empties after a good mix. Pick 2 to 5 friends (the 12 base creatures, plus blends you own), tap Mix. A group that matches a recipe exactly (order never matters) makes the blend at once with a short sparkle. The friends are NOT used up. The recipe is saved in the Discovery book. Other groups say "Not this time. Nothing was lost." Eggs and the pot make the same blends. The pot is the guaranteed path. v0.5.0 adds Match my stage, What can I make?, hints and rare friends, see below. |
 | Discovery book | One card per recipe: the ingredient faces plus the blend, or "?" faces and the one-line clue while it is not found. Page 1 holds recipes of base friends, page 2 the recipes that use a blend. Eggs do not fill the book, only the pot does. |
 | Collection screen | Sparks, the nest, the Mixing pot button, the blends owned and the rare friends (tap one to hear it), then the Discovery book. Button on the door screen and in every world. |
@@ -108,6 +108,26 @@ All rules are in `js/eggs.js` (no DOM, tested). Tier numbers per blend are in `j
 | Egg looks | Each egg gets a random color. Special eggs: pattern +5 (spots, stripes or zigzag), sparkle +12, rainbow +25, golden +45, weights 12, 6, 3.5 and 0.5 out of 100 (the rest are plain). The boost is luck for that egg only. Eggs found shows each kind once seen, with its bonus, and "?" until then |
 | Shimmer | The shimmering twin is unchanged: 1 in 10 on a mix or an egg, collectible only |
 
+## Egg tap quality (v0.7.0, invented mechanic)
+Each warm tap rolls a grade. This is our own idea: no timing skill is needed, it is a small surprise on every tap. Nothing ever costs time, no grade adds seconds, and there is no streak or penalty.
+
+| Grade | Chance | Effect | Look and sound |
+|---|---|---|---|
+| Perfect! | 8% | Hatches the egg at once | Big gold label, gold burst, shaking glow, long rising run of notes |
+| Great! | 17% | 4 seconds off | Blue label and burst, glow, three notes |
+| Good! | 30% | 3 seconds off | Green label and burst, two notes |
+| Nice | 45% | 2 seconds off | Plain label, small burst, one note |
+
+Retune: v0.6.0 took 3 seconds per tap (4 taps for 12 seconds). With these numbers the average hatch is about 4.1 taps (tested), so the feel is close to before. HATCH_SECS stays 12. The label is also read out by a polite live region. Reduced motion keeps the label (static) and drops the movement. Code: `TAP_GRADES` and `rollTap` in `js/eggs.js`.
+
+## Hatch reveal (v0.7.0)
+New friend: bounce pop, sparkles, a happy run of chime notes, then a name card (ribbon "New friend!", name, season badge, tier dots). Repeat: a soft chime, the friend dissolves into a star that flies to the sparks counter, the counter ticks up one by one with a pulse and a soft blip. The refund is the same as before (3 sparks, luck banked by tier).
+
+## Seasons and the Changelog (v0.7.0)
+- Every creature has `season` (a whole number). All 54 current ones (12 base, 42 blends) are Season 1. The badge is plain: "S1", accessible name "Season 1", on tray tiles, stage friends, pot tiles, Collection cards, the reveal card and the Changelog. No season headers, dividers or filters.
+- The Changelog dialog lists releases newest first (version, date, season, notes, new friends with small art) and a "Season 1 friends" list. Friends the child has not found show as silhouettes, so it never spoils the Discovery book. Source of truth: `js/changelog.js`.
+- Stage animation later: creature data keeps `art` (the generator spec, already split into body, eyes, mouth and accessories) and has a reserved `parts` field (null). A later phase can fill `parts` with per-character sprite parts and pivots without changing anything else.
+
 ## Saves and sharing (v0.6.0)
 - A save is the device's collection (sparks, blends, recipes, rares, nest) and carries the game version. A newer save loads and is kept intact.
 - A share link is only a stage: `?w=garden&mix=id.id..id` (`w` is the world id, optional, default garden; the number of spots allowed is that world's capacity). It never carries a collection. Friends the visitor lacks show as silent outlines until they find them.
@@ -123,7 +143,8 @@ All rules are in `js/eggs.js` (no DOM, tested). Tier numbers per blend are in `j
 
 ## Creature data format
 ```
-{ id: 'mossweave', name: 'Mossweave', role: 'wobble bass', blend: ['mossle', 'skeinie'], clue: 'one line shown for unfound recipes',
+{ id: 'mossweave', name: 'Mossweave', season: 1, role: 'wobble bass', blend: ['mossle', 'skeinie'], clue: 'one line shown for unfound recipes',
+  parts: null /* reserved: per-character sprite parts for stage animation */,
   art: { /* art generator spec */ }, synth: { /* synth spec, C pentatonic */ } }
 ```
 Base creatures are in `js/worlds/*.js` (no `blend` field). Blends are in `js/worlds/blends.js` and any `js/worlds/blends_*.js` set. The `blend` list (2 to 5 ids) is the recipe: order does not matter. Parent ids are the internal ids (some differ from the display names: `hedgey` is Shrublet, `tocklet` is Cogwick, `mallowhorn` is Fluffhorn).
@@ -138,5 +159,5 @@ Each milestone ends with a commit and a push. Test with Playwright (play the gam
 
 ## Open decisions for Wayne
 - Final creature and blend names (the title is decided).
-- The spark numbers: 1 per 15 s, Wish +3, egg 5, hatch 20 s, 2 s per warm tap. Easy to change at the top of app.js.
+- The spark numbers: 1 per 8 s, Wish +6, egg 3, hatch 12 s, tap grades 2/3/4 s and Perfect. Easy to change in app.js and `js/eggs.js`.
 - Whether a creature may be named after, or look like, anything from the family. Default: no real names in the public repo.

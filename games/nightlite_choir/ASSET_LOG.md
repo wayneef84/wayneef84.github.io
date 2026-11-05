@@ -100,6 +100,10 @@
 | 2026-11-02 | Creature: Lullaquilt (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. Nearby but different: Lulla- bedtime plush lines (Lullabrites, LullaPets). Backup name if wanted: Lullaloom. | 2026-11-02 |
 | 2026-11-02 | Art and sound: the 21 set MORE blends | Image/Sound | Art specs and synth specs in js/worlds/blends_more.js, C pentatonic only. No files, no references | n/a |
 | 2026-11-02 | Tier table (js/worlds/tiers.js) | Data | Written by hand, 1 grey to 6 red | n/a |
+| 2026-11-04 | Spark icon (gold star on dark rounded badge) | Image | Inline SVG data URI in css/style.css (`.sico`), written by hand. Colors gold #ffd23f, badge #24173a. Contrast checked on every theme (gold ring or dark badge vs slot, panel and accent: lowest 3.5:1, Attic slot) | 2026-11-04 |
+| 2026-11-04 | Season badge "S1" | UI text | Plain text chip, no art | 2026-11-04 |
+| 2026-11-04 | Hatch reveal, flying star, dissolve, tap labels (Perfect, Great, Good, Nice) | Animation and text | CSS keyframes and strings written for this game. No sounds added: chimes are sine notes from `chime()` in app.js | 2026-11-04 |
+| 2026-11-04 | js/changelog.js release notes | Text | Written by hand from CHANGELOG.md | n/a |
 
 Add one row per creature, sound, image and the game title. Name check: search done, result, date.
 

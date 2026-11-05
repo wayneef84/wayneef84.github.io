@@ -24,4 +24,8 @@
 - [ ] Try Drive backup and autosave on a real iPhone (popup after first tap, quiet reconnect)
 - [ ] Wayne to confirm the blend names and the spark numbers (see DESIGN.md)
 - [ ] Milestone 4: polish, tests, docs, final catalog update
+- [x] v0.7.0: spark icon contrast, egg tap grades, reveal animations, seasons badge, Changelog dialog
+- [ ] Stage-animation phase: per-character sprite parts (creature field `parts`, reserved and null today)
+- [ ] Tier and rarity rework (Wayne, separate)
+- [ ] Wayne to listen to the tap and reveal chimes on a real phone, and check the star flight on iOS
 - [ ] Possible later: pause button, free-form dragging of friends on the scene, spooky night mode

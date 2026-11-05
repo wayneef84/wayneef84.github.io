@@ -2,7 +2,7 @@
 
 A cozy music game for a young child. Little creatures each sing a short loop. Put them on a stage and the loops layer into a song. Three worlds: the Night Garden, the Toy Attic and the Star Observatory. All three doors are open.
 
-Status: v0.6.0 (faster sparks, cheaper eggs with hatching, refunds on repeats, previewable Collection). 12 base creatures, free sparks, eggs, a Mixing pot for 2 to 5 friends, a Discovery book, 21 blend creatures and rare shimmer versions.
+Status: v0.7.0 (clearer spark icon, graded egg taps, livelier hatch reveal, seasons, in-game Changelog). 12 base creatures, free sparks, eggs, a Mixing pot for 2 to 5 friends, a Discovery book, 21 blend creatures and rare shimmer versions.
 
 ## Play
 Open `index.html` (works from file:// and GitHub Pages) or visit games/nightlite_choir/ on the site.
@@ -25,6 +25,12 @@ Open `index.html` (works from file:// and GitHub Pages) or visit games/nightlite
 - More blends: any file in `js/worlds/` that sets a global named `NightliteBlendsExtra_<NAME>` is merged in by `js/recipes.js` (add one script tag). Set CLAUDE has 15: [RECIPES_CLAUDE.md](RECIPES_CLAUDE.md).
 - Everything the child earns is saved in the browser. Nothing is sent anywhere.
 - The gear button (Settings) is on every screen. It has Volume, Mute, Export this game and Import this game. Export downloads `fong-save-nightlite-choir.json`. Import takes that file (or pasted text): Add missing keeps what you have, Replace asks a grown-up question first, then a second tap, and overwrites only what is in the file. Restore previous brings back what you had before the last import. Optional: Back up to Drive and Restore from Drive keep a copy in your own Google Drive (needs the arcade owner to set it up once, you sign in each visit). The file buttons always work. With Auto backup on, this game is also saved in the background after it changes (and if Drive has a newer save from another device, auto backup for this game pauses and asks: keep this device, load the Drive save, or decide later. Nothing is replaced without a parent answer). All games at once: arcade Settings, Data tab.
+
+## v0.7.0 additions
+- Tap the egg: each tap is Perfect (rare, hatches at once), Great, Good or Nice. A label floats up, with a sound and sparkle for each. Nothing ever slows the egg.
+- A new friend pops out with a name card. A repeat melts into a star that flies to the spark counter.
+- Every friend has a season badge (S1 for all so far).
+- Changelog: open it from Settings or the door screen. It lists every version and the Season 1 friends.
 
 ## More
 [DESIGN.md](DESIGN.md) | [IP-GUARDRAILS.md](IP-GUARDRAILS.md) | [ARCHITECTURE.md](ARCHITECTURE.md) | [ASSET_LOG.md](ASSET_LOG.md) | [RECIPES_CLAUDE.md](RECIPES_CLAUDE.md)
