@@ -74,4 +74,4 @@ Bag numbers chosen (Wayne: one bag per creature, one ticket per win):
 - Start: 1000 tickets = the egg odds times 10: Common 500, then 280, 140, 60, 19, and 1 for the top level. Same proportions as the egg tiers.
 - A draw that unlocks a new level removes 1 ticket. A draw of a level you already own (a duplicate) removes a bigger bite so piles of Common cannot soak up the bag: 125, 70, 35, 15, 5, 1 (start divided by 4, rounded up). Every owned level is therefore gone from the bag after about 4 or 5 duplicates, which is what makes the ceiling.
 - Refill only when the bag is empty (`refillBelow` 1). A higher threshold broke the ceiling: with the top level a single ticket, a "nearly empty" refill kept throwing the ticket back. Worst case with threshold 20 was 1155 hatches. Measured, not guessed.
-- Tuning knob: the dup takes. Start divided by 3 gives about 20 hatches, divided by 6 gives about 36. 
+- Tuning knob: the dup takes. Start divided by 3 gives about 20 hatches (worst 21), divided by 6 gives about 33 (worst 35). Measured.
