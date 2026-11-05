@@ -425,7 +425,11 @@
     }
 
     // ---------------------------------------------------------------- stage
-    function imgSrc(ch) { return w.NightliteArt.dataUri(w.NightliteArt.make(ch.art, false)); }
+    // level (1 to 6, optional): draw that rarity look. The extras come from the creature's tierFx data row when it has one.
+    function imgSrc(ch, level) {
+        var fx = level ? ((ch.tierFx && ch.tierFx[level - 1]) || level) : null;
+        return w.NightliteArt.dataUri(w.NightliteArt.make(ch.art, false, fx));
+    }
     function onStageIdx(id) {
         var i;
         for (i = 0; i < cap(); i++) if (S.slots[i] === id) return i;
@@ -980,7 +984,7 @@
             kids = d.body.children;
             for (i = 0; i < kids.length; i++) {
                 n = kids[i];
-                if (n.id === 'cfgOv' || n.id === 'clOv' || n.id === 'toast' || n.tagName === 'SCRIPT') continue;
+                if (n.id === 'cfgOv' || n.id === 'clOv' || n.id === 'pfOv' || n.id === 'toast' || n.tagName === 'SCRIPT') continue;
                 cfgHidden.push({ node: n, inert: n.hasAttribute('inert'), aria: n.getAttribute('aria-hidden') });
                 n.setAttribute('inert', '');
                 n.setAttribute('aria-hidden', 'true');
@@ -1500,6 +1504,7 @@
 
     // ---------------------------------------------------------------- keyboard
     function onKey(e) {
+        if (pfOpen) { if (e.key === 'Escape') closePortrait(); return; }     // the portrait dialog: Escape closes it (arrows are handled in the dialog)
         if (clOpen) { if (e.key === 'Escape') closeChangelog(); return; }   // the Changelog dialog: Escape closes it
         if (cfgOpen) { if (e.key === 'Escape') closeConfig(); return; }   // overlay open: Escape closes it, nothing else runs
         if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -1852,7 +1857,7 @@
             if (S.reveal.id) {
                 var rc = S.reveal.rare ? charById[R.rareId(S.reveal.id)] : charById[S.reveal.id], bc = charById[S.reveal.id], rn = bc.name, tr = S.reveal.tier || 1, pips = el('span', 'pips', '');
                 var im = el('img'), pic = el('div', 'revpic'), card = el('div', 'namecard'), k, tw;
-                im.src = imgSrc(rc); im.alt = '';
+                im.src = imgSrc(rc, S.reveal.rare ? 0 : S.reveal.level); im.alt = '';
                 r.className = 'reveal t' + tr + (S.reveal.rare ? ' rare' : '') + (first ? (S.reveal.isNew || S.reveal.rare ? ' newfx' : ' repeatfx') : '');
                 for (k = 0; k < 4; k++) { tw = el('span', 'tw tw' + k, '\u2726'); tw.setAttribute('aria-hidden', 'true'); pic.appendChild(tw); }
                 pic.appendChild(im);
@@ -2181,16 +2186,16 @@
         }
     }
     function ownedCard(ch, shown, rare) {
-        var c = el('button', 'ocard t' + tierOfId(ch.id) + (rare ? ' rare' : '')), im = el('img');
+        var c = el('button', 'ocard t' + tierOfId(ch.id) + (rare ? ' rare' : '')), im = el('img'), lv = rare ? 0 : topLevel(ch.id);
         c.type = 'button';
-        im.src = imgSrc(shown); im.alt = ''; im.draggable = false;
+        im.src = imgSrc(shown, lv); im.alt = ''; im.draggable = false;
         c.appendChild(im);
         c.appendChild(el('span', 'nm', ch.name));
         c.appendChild(el('span', 'hear', '\u25B6'));
         if (rare) c.appendChild(el('span', 'rstar', '\u2605'));
         c.appendChild(seasonBadge(ch));
-        c.setAttribute('aria-label', ch.name + (rare ? ' (rare)' : '') + ', ' + seasonText(ch) + '. Tap to hear it.');
-        c.onclick = function () { previewChar(shown, c); };
+        c.setAttribute('aria-label', ch.name + (rare ? ' (rare)' : '') + ', ' + seasonText(ch) + '. Tap to see its portrait and hear it.');
+        c.onclick = function () { openPortrait(ch, shown, rare, c); };
         return c;
     }
     function renderOwned() {
@@ -2217,6 +2222,124 @@
         $('ownedCount').textContent = n + ' of ' + bl.length;
         $('rareCount').textContent = nr + ' of ' + bl.length;
         $('rareCard').hidden = nr === 0;
+    }
+
+    // ---------------------------------------------------------------- Portrait dialog with the rarity reel (v0.8.0)
+    // Opened from a Collection card. The reel spins through the 6 looks (rarity levels) of a blend: swipe up or down, the two buttons,
+    // or the Up and Down arrow keys. A look the friend has not unlocked is shown dimmed, with a lock icon AND the words "Locked", so color is never the only cue.
+    var pfOpen = false, pfFrom = null, pf = null;       // pf = { ch, shown, rare, level }
+    var LOCK_SVG = '<svg class="lockic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5 V7.5 a4 4 0 0 1 8 0 V10.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    function lookName(lv) { var n = E.TIER_NAMES[lv - 1] || 'grey'; return n.charAt(0).toUpperCase() + n.slice(1); }
+    function lookCount(id) { return DR.owned(rarOf(id)).length; }
+    function reelRow(lv, cls) {
+        var r = el('div', 'reelrow ' + cls + (haveLevel(pf.ch.id, lv) ? '' : ' locked')), dots = el('span', 'reeldots', new Array(lv + 1).join('●'));
+        dots.style.color = E.TIER_COLORS[lv - 1];
+        dots.setAttribute('aria-hidden', 'true');
+        r.appendChild(dots);
+        r.appendChild(el('span', 'reelname', lookName(lv)));
+        if (!haveLevel(pf.ch.id, lv)) { var lk = el('span', 'reellock'); lk.innerHTML = LOCK_SVG + '<span>Locked</span>'; r.appendChild(lk); }
+        return r;
+    }
+    function renderPortrait(announceIt) {
+        var body = $('pfBody'), pic, im, meta, reel, mid, lv = pf.level, unlocked = pf.rare || haveLevel(pf.ch.id, lv), up, dn, nxt, prv, txt;
+        body.innerHTML = '';
+        $('pfTitle').textContent = pf.ch.name + (pf.rare ? ' (shimmering)' : '');
+        pic = el('div', 'pf-pic' + (unlocked ? '' : ' locked'));
+        pic.id = 'pfPic';
+        im = el('img'); im.id = 'pfImg'; im.draggable = false; im.src = imgSrc(pf.shown, pf.rare ? 0 : lv);
+        im.alt = pf.ch.name + (pf.rare ? ', shimmering' : ', ' + lookName(lv).toLowerCase() + ' look' + (unlocked ? '' : ', not found yet'));
+        pic.appendChild(im);
+        if (!unlocked) { var lb = el('span', 'pf-lockbadge'); lb.innerHTML = LOCK_SVG + '<span>Not found yet</span>'; pic.appendChild(lb); }
+        body.appendChild(pic);
+        meta = el('p', 'pf-meta');
+        meta.appendChild(seasonBadge(pf.ch));
+        meta.appendChild(el('span', '', pf.rare ? ' A shimmering twin. It sings a brighter song.' : ' ' + lookCount(pf.ch.id) + ' of 6 looks found'));
+        body.appendChild(meta);
+        if (!pf.rare) {
+            reel = el('div', 'reel'); reel.id = 'pfReel'; reel.tabIndex = 0;
+            reel.setAttribute('role', 'group');
+            reel.setAttribute('aria-label', 'Rarity reel, showing the ' + lookName(pf.level).toLowerCase() + ' look, ' + (unlocked ? 'found' : 'locked') + '. Press the up or down arrow, swipe, or use the buttons to spin through the looks.');
+            up = el('button', 'btn reelbtn', '▲'); up.type = 'button'; up.id = 'pfUp'; up.setAttribute('aria-label', 'Spin up to the next look');
+            dn = el('button', 'btn reelbtn', '▼'); dn.type = 'button'; dn.id = 'pfDown'; dn.setAttribute('aria-label', 'Spin down to the previous look');
+            up.onclick = function () { spinReel(1); }; dn.onclick = function () { spinReel(-1); };
+            nxt = pf.level % 6 + 1; prv = (pf.level + 4) % 6 + 1;
+            mid = reelRow(pf.level, 'cur');
+            mid.setAttribute('aria-hidden', 'true');
+            reel.appendChild(up);
+            reel.appendChild(reelRow(nxt, 'near up')); reel.lastChild.setAttribute('aria-hidden', 'true');
+            reel.appendChild(mid);
+            reel.appendChild(reelRow(prv, 'near down')); reel.lastChild.setAttribute('aria-hidden', 'true');
+            reel.appendChild(dn);
+            body.appendChild(reel);
+            txt = lookName(lv) + ' look, ' + (unlocked ? 'found' : 'locked, not found yet') + '. ' + lookCount(pf.ch.id) + ' of 6 looks found.';
+            var live = el('p', 'sr'); live.id = 'pfLive'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite');
+            body.appendChild(live);
+            if (announceIt) { live.textContent = ''; w.setTimeout(function () { live.textContent = txt; }, 30); }
+            bindReelSwipe(pic); bindReelSwipe(reel);
+        }
+        var hear = el('button', 'btn primary wide', '▶ Hear it'); hear.type = 'button'; hear.id = 'pfHear';
+        hear.setAttribute('aria-label', 'Hear ' + pf.ch.name);
+        hear.onclick = function () { previewChar(pf.shown, null); };
+        body.appendChild(hear);
+    }
+    function spinReel(dir) {
+        if (!pfOpen || !pf || pf.rare) return;
+        var hadFocus = d.activeElement && d.activeElement.id;
+        pf.level = (pf.level - 1 + (dir > 0 ? 1 : 5)) % 6 + 1;
+        renderPortrait(true);
+        var pic = $('pfPic');
+        if (pic && !reducedMotion()) { pic.className += dir > 0 ? ' spin-up' : ' spin-down'; }
+        if (hadFocus && $(hadFocus)) $(hadFocus).focus(); else if ($('pfReel')) $('pfReel').focus();
+        if (haveLevel(pf.ch.id, pf.level)) chime([72 + pf.level * 2]);
+    }
+    function bindReelSwipe(node) {
+        var y0 = null, x0 = 0;
+        node.style.touchAction = 'none';
+        node.addEventListener('pointerdown', function (e) { y0 = e.clientY; x0 = e.clientX; });
+        node.addEventListener('pointerup', function (e) {
+            if (y0 === null) return;
+            var dy = e.clientY - y0, dx = e.clientX - x0; y0 = null;
+            if (Math.abs(dy) > 28 && Math.abs(dy) > Math.abs(dx)) spinReel(dy < 0 ? 1 : -1);
+        });
+        node.addEventListener('pointercancel', function () { y0 = null; });
+    }
+    function pfFocusables() {
+        var list = $('pfOv').querySelectorAll('button, [tabindex="0"]'), out = [], i;
+        for (i = 0; i < list.length; i++) if (!list[i].disabled) out.push(list[i]);
+        return out;
+    }
+    function openPortrait(ch, shown, rare, from) {
+        if (pfOpen) return;
+        pfFrom = from || d.activeElement;
+        pfOpen = true;
+        pf = { ch: ch, shown: shown, rare: !!rare, level: rare ? 1 : topLevel(ch.id) };
+        renderPortrait(false);
+        hideRest(true);
+        d.body.className += ' cfg-lock';
+        $('pfOv').hidden = false;
+        $('pfClose').focus();
+    }
+    function closePortrait() {
+        if (!pfOpen) return;
+        pfOpen = false;
+        stopPreview();
+        $('pfOv').hidden = true;
+        hideRest(false);
+        d.body.className = d.body.className.replace(/ ?cfg-lock/g, '');
+        if (pfFrom && pfFrom.focus && d.contains(pfFrom)) { try { pfFrom.focus(); } catch (e) {} }
+        pf = null;
+    }
+    function initPortrait() {
+        $('pfClose').onclick = closePortrait;
+        $('pfOv').addEventListener('click', function (e) { if (e.target === $('pfOv')) closePortrait(); });
+        $('pfOv').addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowUp') { e.preventDefault(); spinReel(1); return; }
+            if (e.key === 'ArrowDown') { e.preventDefault(); spinReel(-1); return; }
+            if (e.key !== 'Tab') return;
+            var f = pfFocusables(), first = f[0], last = f[f.length - 1];
+            if (e.shiftKey && (d.activeElement === first || !$('pfOv').contains(d.activeElement))) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && (d.activeElement === last || !$('pfOv').contains(d.activeElement))) { e.preventDefault(); first.focus(); }
+        });
     }
 
     // ---------------------------------------------------------------- init
@@ -2252,6 +2375,7 @@
             rc.synth = R.rareSynth(bl[j].synth);
             charById[rc.id] = rc;
         }
+        for (id in charById) if (charById.hasOwnProperty(id) && (charById[id].isBlend || charById[id].rare)) charById[id].tierFx = w.NightliteArt.fxList();   // data for the looks, reusable by a later animated stage
         for (id in charById) if (charById.hasOwnProperty(id)) { charById[id].season = seasonOf(charById[id]); if (!charById[id].parts) charById[id].parts = null; }
         S.rareOn = store(RARE_KEY) !== '0';
         loadProgress();
@@ -2260,6 +2384,7 @@
         if (vol >= 0 && vol <= 100) { S.vol = vol / 100; $('volRange').value = vol; } else { S.vol = 0.7; }
         initConfig();
         initChangelog();
+        initPortrait();
         applyTheme(DOOR_THEME);
         buildGlow(10);
         renderDoors();
@@ -2319,7 +2444,7 @@
         loadSharedMix();
 
         // Test/debug hook (not used by the UI).
-        w.Nightlite = { state: S, hatch: hatch, saveProgress: saveProgress, loadProgress: loadProgress, worlds: worlds, addChar: addChar, ensureCtx: ensureCtx, voices: voices, enterWorld: enterWorld, tick: tick, charById: charById, model: model, potPick: potPick, mixPot: mixPot, shareUrl: shareUrl, renderStage: renderStage, loadMix: loadMix, saveMix: saveMix, removeAt: removeAt, undo: undo, clearAll: clearAll, openChangelog: openChangelog, closeChangelog: closeChangelog, reducedMotion: reducedMotion, warmEgg: warmEgg, getEgg: getEgg };
+        w.Nightlite = { state: S, hatch: hatch, saveProgress: saveProgress, loadProgress: loadProgress, worlds: worlds, addChar: addChar, ensureCtx: ensureCtx, voices: voices, enterWorld: enterWorld, tick: tick, charById: charById, model: model, potPick: potPick, mixPot: mixPot, shareUrl: shareUrl, renderStage: renderStage, loadMix: loadMix, saveMix: saveMix, removeAt: removeAt, undo: undo, clearAll: clearAll, openChangelog: openChangelog, closeChangelog: closeChangelog, openPortrait: openPortrait, closePortrait: closePortrait, spinReel: spinReel, reducedMotion: reducedMotion, warmEgg: warmEgg, getEgg: getEgg };
     }
 
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();

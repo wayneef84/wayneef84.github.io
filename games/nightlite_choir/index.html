@@ -97,12 +97,12 @@
             </section>
             <section class="card" aria-label="My blends">
                 <h2>My blends <span id="ownedCount" class="count"></span></h2>
-                <p class="hint">Tap a friend to hear it.</p>
+                <p class="hint">Tap a friend to see its portrait and hear it.</p>
                 <div id="ownedBox" class="owned"></div>
             </section>
             <section class="card" id="rareCard" aria-label="Rare friends" hidden>
                 <h2>Rare friends &#9733; <span id="rareCount" class="count"></span></h2>
-                <p class="hint">Tap a shimmering friend to hear its brighter song.</p>
+                <p class="hint">Tap a shimmering friend to see it and hear its brighter song.</p>
                 <div id="rareBox" class="owned"></div>
             </section>
             <section class="card" aria-label="Eggs found">
@@ -219,6 +219,17 @@
                 <button class="btn" id="clClose" type="button">Close</button>
             </div>
             <div id="clBody" class="cl-body"></div>
+        </div>
+    </div>
+
+    <!-- Portrait dialog with the rarity reel: opened from a Collection card. Filled in by js/app.js (openPortrait) -->
+    <div id="pfOv" class="cfg-ov" hidden>
+        <div class="cfg-sheet pf-sheet" role="dialog" aria-modal="true" aria-labelledby="pfTitle">
+            <div class="cfg-head">
+                <h2 id="pfTitle">Portrait</h2>
+                <button class="btn" id="pfClose" type="button">Close</button>
+            </div>
+            <div id="pfBody" class="pf-body"></div>
         </div>
     </div>
 
