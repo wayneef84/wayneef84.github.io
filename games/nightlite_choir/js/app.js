@@ -1721,7 +1721,7 @@
                 } else r.appendChild(el('span', 'hint', S.reveal.rare && !S.reveal.isNew ? 'A new shimmering twin for your Collection.' : 'Find it under Blends on any stage.'));
                 if (S.reveal.used > 0) r.appendChild(el('span', 'hint', 'That egg had +' + pct(S.reveal.used) + '% luck.'));
             } else {
-                r.appendChild(el('span', '', '\u2728 Twinkle! You already have every blend, so your sparks came back.'));
+                r.appendChild(el('span', '', 'Twinkle! You already have every blend, so your sparks came back.'));
             }
             box.appendChild(r);
             if (S.reveal.id) burst(r);
@@ -1747,7 +1747,9 @@
             b = el('button', 'btn primary wide' + (S.sparks < EGG_COST ? ' soft' : ''));
             b.type = 'button'; b.id = 'eggGet';
             b.appendChild(el('span', 'ico', '\uD83E\uDD5A'));
-            b.appendChild(el('span', 'lbl', 'Egg (' + EGG_COST + ' \u2728)'));
+            var lb = el('span', 'lbl', 'Egg (' + EGG_COST + ' ');
+            lb.appendChild(el('span', 'sico', '')); lb.appendChild(el('span', '', ')'));
+            b.appendChild(lb);
             b.setAttribute('aria-label', 'Get an egg for ' + EGG_COST + ' sparks');
             b.onclick = getEgg;
             box.appendChild(b);
