@@ -48,6 +48,7 @@ function loadWindow(randomFn, withApp, hook) {
     vm.runInContext(read('recipes.js'), ctx, { filename: 'recipes.js' });
     vm.runInContext(read('changelog.js'), ctx, { filename: 'changelog.js' });
     vm.runInContext(read('eggs.js'), ctx, { filename: 'eggs.js' });
+    vm.runInContext(read('drops.js'), ctx, { filename: 'drops.js' });
     vm.runInContext(read('layout.js'), ctx, { filename: 'layout.js' });
     if (hook) hook(win);
     if (withApp) vm.runInContext(read('app.js'), ctx, { filename: 'app.js' });
@@ -238,7 +239,7 @@ assert.strictEqual(N.state.nest.left, 7.5, 'old nest kept');
 same(N.state.rares, {}, 'no rares in an old save');
 N.saveProgress();
 var saved = JSON.parse(store['nightlite.save']);
-assert.strictEqual(saved.v, 6);
+assert.strictEqual(saved.v, 7);
 same(saved.blends.sort(), ['halohum', 'mossweave']);
 same(saved.found.sort(), ['glimmow+ringhum', 'mossle+skeinie']);
 same(saved.rares, []);
@@ -285,7 +286,7 @@ assert.strictEqual(off.rare, 0, 'no rares when Off');
 // all owned: a repeat gives the sparks back (full egg cost), a new rare twin does not
 store = {};
 var all = loadWindow(seeded(3), true), st2 = all.Nightlite.state, ri, refunds = 0, spent;
-all.Nightlite.model.recipes.forEach(function (r) { st2.owned[r.id] = true; });
+all.Nightlite.model.recipes.forEach(function (r) { st2.owned[r.id] = true; st2.rar[r.id] = all.NightliteDrops.stateWith([1, 2, 3, 4, 5, 6]); });
 st2.rareOn = false;
 st2.sparks = 4; st2.nest = { left: 0 };
 all.Nightlite.hatch();
@@ -359,7 +360,7 @@ assert.strictEqual(EG.rollBlend(seeded(1), [], 0, 0), null);
 // hatching spends banked luck and a repeat banks new luck by tier
 store = {};
 var lk2 = loadWindow(seeded(13), true), sk = lk2.Nightlite.state;
-lk2.Nightlite.model.recipes.forEach(function (r) { sk.owned[r.id] = true; });
+lk2.Nightlite.model.recipes.forEach(function (r) { sk.owned[r.id] = true; sk.rar[r.id] = lk2.NightliteDrops.stateWith([1, 2, 3, 4, 5, 6]); });
 sk.rareOn = false; sk.luck = 7; sk.nest = { left: 0, kind: 'sparkle', color: 1, pattern: 0 };
 lk2.Nightlite.hatch();
 assert(sk.reveal.refund && sk.reveal.used === 7 + 12, 'the egg used banked luck plus its sparkle boost');
@@ -369,7 +370,7 @@ var sv = loadWindow(seeded(14), true), ss = sv.Nightlite.state;
 ss.luck = 12.5; ss.eggsSeen = { sparkle: true, plain: true }; ss.nest = { left: 5, kind: 'rainbow', color: 3, pattern: 1 };
 sv.Nightlite.saveProgress();
 var sd = JSON.parse(store['nightlite.save']);
-assert.strictEqual(sd.v, 6); assert.strictEqual(sd.luck, 12.5); assert.strictEqual(sd.nest.kind, 'rainbow'); assert(sd.eggs.indexOf('sparkle') >= 0);
+assert.strictEqual(sd.v, 7); assert.strictEqual(sd.luck, 12.5); assert.strictEqual(sd.nest.kind, 'rainbow'); assert(sd.eggs.indexOf('sparkle') >= 0);
 var rl = loadWindow(seeded(14), true).Nightlite.state;
 assert.strictEqual(rl.luck, 12.5); assert.strictEqual(rl.nest.kind, 'rainbow'); assert(rl.eggsSeen.sparkle && rl.eggsSeen.rainbow);
 store = { 'nightlite.save': JSON.stringify({ v: 6, luck: 'lots', eggs: ['zzz', 'golden'], nest: { left: 3, kind: 'zzz', color: 99, pattern: -4 } }) };
@@ -656,3 +657,97 @@ console.log('nightlite tests passed (' + checked + ' recipe orders, ' + model.re
     same(CL.seasonIds(1).slice().sort(), Object.keys(all).sort(), 'Season 1 list is every creature, once');
     console.log('v0.7.0 checks passed (' + ok + ' changelog ids)');
 })();
+
+// ---- v0.8.0: drops (pickTier), per-creature ticket bag, save migration
+(function () {
+    var wd = loadWindow(null, false), D = wd.NightliteDrops, EG = wd.NightliteEggs, i, k, st, r, rnd;
+    same(D.ODDS, EG.TIER_ODDS, 'drops odds match the egg tier odds');
+    assert.strictEqual(D.BAG.start.reduce(function (a, b) { return a + b; }, 0), 1000, 'the bag starts with 1000 tickets');
+    assert.ok(D.BAG.start[0] > D.BAG.start[1] && D.BAG.start[1] > D.BAG.start[2], 'Common is the largest pile');
+    // determinism: same seed, same sequence, for every strategy, and the input state is never changed
+    D.STRATEGIES.forEach(function (id) {
+        var a = [], b = [], s1 = D.newState(id), s2 = D.newState(id), r1 = seeded(77), r2 = seeded(77), before;
+        for (i = 0; i < 60; i++) { before = JSON.stringify(s1); r = D.pickTier(id, s1, r1); assert.strictEqual(JSON.stringify(s1), before, id + ' does not change its input'); s1 = r.state; a.push(r.tier); r = D.pickTier(id, s2, r2); s2 = r.state; b.push(r.tier); assert.ok(r.tier >= 1 && r.tier <= 6); }
+        same(a, b, id + ' is deterministic with a seeded rng');
+    });
+    // auto-lower grants the lower levels, the others only the level drawn
+    st = D.pickTier('auto-lower', D.newState('auto-lower'), function () { return 0.9999; }).state;
+    same(D.owned(st), [1, 2, 3, 4, 5, 6], 'auto-lower hands out every lower level');
+    st = D.pickTier('flat', D.newState('flat'), function () { return 0.9999; }).state;
+    same(D.owned(st), [6], 'flat gives only the level drawn');
+    // the bag: a full set always finishes within the bound, the bag never goes empty at a draw, tickets never go negative
+    var bound = 6, ceil = 0;
+    for (k = 0; k < 6; k++) bound += Math.ceil((D.BAG.start[k] - 1) / D.BAG.dupTake[k]);
+    var worst = 0, refills = 0, prevTotal;
+    for (var trial = 0; trial < 3000; trial++) {
+        rnd = seeded(5000 + trial); st = D.newState('bag'); var n = 0;
+        while (D.owned(st).length < 6) {
+            assert.ok(D.bagTotal(st) > 0, 'the bag is never empty at a draw');
+            r = D.pickTier('bag', st, rnd); st = r.state; n++;
+            st.bag.forEach(function (c) { assert.ok(c >= 0, 'no negative tickets'); });
+            assert.ok(n <= bound + 1, 'a set finishes within the bound');
+        }
+        worst = Math.max(worst, n);
+    }
+    assert.ok(worst <= bound, 'worst case ' + worst + ' is within ' + bound);
+    // refill: a bag with no tickets left deals a fresh one, and the draw still works
+    st = D.newState('bag'); st.bag = [0, 0, 0, 0, 0, 0];
+    r = D.pickTier('bag', st, seeded(1));
+    assert.ok(D.bagTotal(r.state) > 0 && D.bagTotal(r.state) <= 1000, 'an empty bag was refilled');
+    st = D.newState('bag'); st.have = [1, 1, 1, 1, 1, 1]; st.bag = [0, 0, 0, 0, 0, 1];
+    r = D.pickTier('bag', st, seeded(1));
+    assert.strictEqual(r.tier, 6, 'the last ticket is drawn'); assert.strictEqual(r.fresh.length, 0);
+    r = D.pickTier('bag', r.state, seeded(1));
+    assert.ok(D.bagTotal(r.state) > 0, 'after the last ticket the next draw gets a fresh bag');
+    // a damaged state is cleaned, never crashes
+    r = D.pickTier('bag', { have: 'x', bag: [1, 2], miss: -4 }, seeded(2));
+    assert.ok(r.tier >= 1 && r.tier <= 6);
+    assert.ok(D.pickTier('no-such-strategy', null, seeded(3)).tier >= 1, 'an unknown strategy falls back to flat');
+})();
+
+(function () {
+    // migration: a v0.7.0 save (no rar field) keeps every blend and gets level 1 for each, nothing lost
+    var keys = ['mossweave', 'halohum', 'dewglint'];
+    store = { 'nightlite.save': JSON.stringify({ v: 6, app: 'v0.7.0', sparks: 9, blends: keys, found: ['mossle+skeinie'], rares: ['halohum_rare'], luck: 3, eggs: ['plain'], nest: { left: 5, kind: 'plain', color: 1, pattern: 0 } }) };
+    var m = loadWindow(seeded(31), true), ms = m.Nightlite.state, b;
+    keys.forEach(function (id) { assert.strictEqual(ms.owned[id], true, id + ' still owned'); same(m.NightliteDrops.owned(ms.rar[id]), [1], id + ' got the plain look'); });
+    assert.strictEqual(ms.rares.halohum_rare, true); assert.strictEqual(ms.sparks, 9); assert.strictEqual(ms.nest.left, 5); assert.strictEqual(ms.luck, 3);
+    m.Nightlite.saveProgress();
+    b = JSON.parse(store['nightlite.save']);
+    assert.strictEqual(b.v, 7);
+    same(b.blends.slice().sort(), keys.slice().sort(), 'blends survive the re-save');
+    assert.strictEqual(b.rar.mossweave.l[0], 1); assert.strictEqual(b.rar.mossweave.b.length, 6);
+    // levels and bags round trip, a hatch keeps ownership, levels never shrink
+    ms.rar.mossweave = m.NightliteDrops.stateWith([1, 3, 5]); ms.rar.mossweave.bag = [400, 200, 100, 50, 10, 1];
+    m.Nightlite.saveProgress();
+    var m2 = loadWindow(seeded(32), true), s2 = m2.Nightlite.state;
+    same(m2.NightliteDrops.owned(s2.rar.mossweave), [1, 3, 5]); same(s2.rar.mossweave.bag, [400, 200, 100, 50, 10, 1]);
+    // hand edited or broken rar data: owned blends keep a level, junk ids and bad bags are dropped
+    store = { 'nightlite.save': JSON.stringify({ v: 7, blends: ['mossweave', 'halohum'], rar: { mossweave: { l: [], b: [1, 2, 3] }, halohum: { l: [9, 'x', 2.5, 4], b: [-1, 0, 0, 0, 0, 0] }, constructor: { l: [1] }, '__proto__': { l: [1] }, 'Bad Id!': { l: [1] } } }) };
+    var m3 = loadWindow(seeded(33), true), s3 = m3.Nightlite.state;
+    same(m3.NightliteDrops.owned(s3.rar.mossweave), [1], 'owned blend with empty levels gets level 1');
+    same(m3.NightliteDrops.owned(s3.rar.halohum), [4], 'only whole levels 1 to 6 are read');
+    same(s3.rar.halohum.bag, m3.NightliteDrops.BAG.start, 'a bad bag is replaced by a fresh one');
+    assert.strictEqual(Object.keys(s3.rar).length, 2, 'unknown ids are not stored');
+    // ownership never shrinks over many hatches, and a hatch of a new level is not sold
+    store = {};
+    var h = loadWindow(seeded(34), true), hs = h.Nightlite.state, owned0, sold = 0, kept = 0, j, id0, before;
+    hs.rareOn = false;
+    for (j = 0; j < 300; j++) {
+        hs.nest = { left: 0 }; owned0 = Object.keys(hs.owned).length;
+        before = {}; Object.keys(hs.rar).forEach(function (q) { before[q] = h.NightliteDrops.owned(hs.rar[q]).length; });
+        h.Nightlite.hatch();
+        assert.ok(Object.keys(hs.owned).length >= owned0, 'ownership never shrinks');
+        id0 = hs.reveal.id;
+        assert.ok(hs.rar[id0] && h.NightliteDrops.owned(hs.rar[id0]).length >= (before[id0] || 0), 'levels never shrink');
+        if (hs.reveal.newLevel) assert.strictEqual(hs.reveal.refund, false, 'a new look is never sold');
+        if (hs.reveal.refund) { assert.strictEqual(hs.reveal.isNew, false); sold++; }
+        if (!hs.reveal.isNew && hs.reveal.newLevel) kept++;
+    }
+    assert.ok(sold > 0 && kept > 0, 'repeats are sold (' + sold + ') and repeats with a new look are kept (' + kept + ')');
+    // save, share link and the FongGameSaves manifest still carry it
+    h.Nightlite.saveProgress();
+    var saved = JSON.parse(store['nightlite.save']);
+    assert.ok(saved.rar && Object.keys(saved.rar).length === Object.keys(hs.rar).length);
+})();
+console.log('v0.8.0 drops and bag checks passed');

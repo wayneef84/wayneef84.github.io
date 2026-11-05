@@ -161,3 +161,6 @@ Each milestone ends with a commit and a push. Test with Playwright (play the gam
 - Final creature and blend names (the title is decided).
 - The spark numbers: 1 per 8 s, Wish +6, egg 3, hatch 12 s, tap grades 2/3/4 s and Perfect. Easy to change in app.js and `js/eggs.js`.
 - Whether a creature may be named after, or look like, anything from the family. Default: no real names in the public repo.
+
+## Rarity levels and the ticket bag (v0.8.0)
+Every blend you own can show up in up to 6 looks, one per rarity level (grey, green, blue, purple, gold, red). The looks are only a different dress for the same friend: same name, same sound. Each friend keeps its own bag of 1000 tickets (500, 280, 140, 60, 19, 1). Each hatch of that friend draws one ticket. A look you did not have is yours and costs one ticket. A look you already had is a repeat: the bag throws out a bigger bite of that level and the egg is sold for sparks as before. So a full set of looks for one friend takes at most 26 hatches of that friend, never a lifetime. No lower looks are handed out for free. The Mixing pot gives the plain (grey) look. Retiring friends is not built.

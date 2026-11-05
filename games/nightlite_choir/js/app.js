@@ -41,7 +41,7 @@
         { v: 'v0.5.0', date: '2026-11-01', items: ['Mixing pot takes 2 to 5 friends, with Match my stage and What can I make?', '21 blends and shimmering rare friends.'] }
     ];
     if (w.NightliteChangelog) WHATS_NEW = w.NightliteChangelog.whatsNew();   // js/changelog.js is the full history (newest first); the list above is the fallback
-    var SAVE_VERSION = 6;           // 6 adds luck, eggs found and the egg look in the nest (older saves load with none)          // 5 adds rares: [ids]. Older saves load as they are (rares start empty), see loadProgress
+    var SAVE_VERSION = 7;           // 7 adds rar: per-creature rarity levels and ticket bag. 6 adds luck, eggs found and the egg look in the nest (older saves load with none)          // 5 adds rares: [ids]. Older saves load as they are (rares start empty), see loadProgress
     var DATA_KEY = 'nightlite.save';
     var SEEN_KEY = 'nightlite.seen';   // the game version whose What is new the child or parent has opened
     var RARE_KEY = 'nightlite.rare';   // '1' or '0': the Rare friends toggle (default on)
@@ -49,9 +49,11 @@
     var SAVE_LIST_CAP = 200;           // most entries read from each saved list (blends, found, rares)
     var R = w.NightliteRecipes;
     var E = w.NightliteEggs;
+    var DR = w.NightliteDrops;       // js/drops.js: pickTier('bag', ...), one ticket bag per creature
+    var RAR_STRATEGY = 'bag';
 
     var S = { world: null, slots: [], vol: 0.7, muted: false, screen: 'doors', bpm: 90,
-              sparks: 0, sparkHold: 0, luck: 0, eggsSeen: {}, owned: {}, found: {}, rares: {}, rareOn: true, nest: null, playSecs: 0, hatching: false, saveApp: null, saveNewer: false, keep: { blends: [], found: [], rares: [] },
+              sparks: 0, sparkHold: 0, luck: 0, eggsSeen: {}, owned: {}, rar: {}, keepRar: {}, found: {}, rares: {}, rareOn: true, nest: null, playSecs: 0, hatching: false, saveApp: null, saveNewer: false, keep: { blends: [], found: [], rares: [] },
               view: 'garden', back: [], pot: [null, null, null, null, null], reveal: null, suggest: [], showSuggest: false, bookPage: 1 };
     S.stages = { garden: [], attic: [], observatory: [] };     // one stage per world, kept while the page is open
     S.slots = S.stages.garden;                                 // alias of the active world's stage array (set in enterWorld)
@@ -117,13 +119,48 @@
         for (k in S.eggsSeen) if (S.eggsSeen.hasOwnProperty(k) && S.eggsSeen[k]) out.push(k);
         return out;
     }
+    // ---- rarity levels (v0.8.0). Each owned blend has levels 1 to 6 it has unlocked and ONE ticket bag (js/drops.js 'bag').
+    // S.rar[id] = drops state { have: [0|1 x6], miss, bag: [x6] }. Saved as rar: { id: { l: [levels], b: [6 counts], m: miss } }.
+    // An owned blend always has at least level 1 after a load or a pot mix (v0.7.0 saves had no levels, so they get level 1).
+    function rarOf(id) { return Object.prototype.hasOwnProperty.call(S.rar, id) ? S.rar[id] : null; }
+    function grantLevel1(id) { if (!rarOf(id)) S.rar[id] = DR.stateWith([1]); }
+    function haveLevel(id, lv) { var r = rarOf(id); return !!(r && r.have[lv - 1]); }
+    function topLevel(id) { var r = rarOf(id), i; if (r) for (i = 5; i >= 0; i--) if (r.have[i]) return i + 1; return 1; }
+    function rarData() {
+        var out = {}, k, r;
+        for (k in S.rar) if (S.rar.hasOwnProperty(k)) { r = S.rar[k]; out[k] = { l: DR.owned(r), b: r.bag.slice(), m: r.miss }; }
+        for (k in S.keepRar) if (S.keepRar.hasOwnProperty(k) && !out.hasOwnProperty(k)) out[k] = S.keepRar[k];
+        return out;
+    }
+    function loadRar(map) {
+        var k, v, st, i, n = 0, bag, ok;
+        if (!map || typeof map !== 'object' || Array.isArray(map)) return;
+        for (k in map) {
+            if (!Object.prototype.hasOwnProperty.call(map, k) || ++n > SAVE_LIST_CAP) continue;
+            v = map[k];
+            if (!/^[a-z0-9_]{1,40}$/.test(k) || !v || typeof v !== 'object') continue;
+            if (!blendById.hasOwnProperty(k)) {                                    // a blend this game does not know: keep it as text (newer saves only)
+                if (S.saveNewer && JSON.stringify(v).length < 200) S.keepRar[k] = v;
+                continue;
+            }
+            st = DR.newState(RAR_STRATEGY);
+            if (Array.isArray(v.l)) for (i = 0; i < v.l.length && i < 12; i++) if (v.l[i] >= 1 && v.l[i] <= 6 && v.l[i] === Math.floor(v.l[i])) st.have[v.l[i] - 1] = 1;
+            if (Array.isArray(v.b) && v.b.length === 6) {
+                bag = []; ok = true;
+                for (i = 0; i < 6; i++) { if (!(v.b[i] >= 0 && v.b[i] <= 5000)) ok = false; bag.push(Math.floor(v.b[i])); }
+                if (ok) st.bag = bag;                                              // a bad bag is replaced by a fresh one, levels are kept
+            }
+            st.miss = (v.m >= 0 && v.m < 1e6) ? Math.floor(v.m) : 0;
+            S.rar[k] = st;
+        }
+    }
     var loadingSave = false;      // true while a save import is reloading the page, so old memory never overwrites it
     function saveProgress() {
         if (loadingSave) return;
         // Entries this version does not know (from a newer game) are kept and written back, so loading a newer save here
         // and playing does not erase them.
         var data = { v: SAVE_VERSION, app: GAME_VERSION, sparks: S.sparks, blends: ownedList().concat(S.keep.blends), found: foundList().concat(S.keep.found), rares: raresList().concat(S.keep.rares),
-                     luck: Math.round(S.luck * 10) / 10, eggs: eggsSeenList(),
+                     luck: Math.round(S.luck * 10) / 10, eggs: eggsSeenList(), rar: rarData(),
                      nest: S.nest ? { left: Math.round(S.nest.left * 10) / 10, kind: S.nest.kind || 'plain', color: S.nest.color || 0, pattern: S.nest.pattern || 0 } : null };
         store(DATA_KEY, JSON.stringify(data));
     }
@@ -173,6 +210,12 @@
                        color: (data.nest.color >= 0 && data.nest.color < E.EGG_COLORS.length) ? Math.floor(data.nest.color) : 0,
                        pattern: (data.nest.pattern >= 0 && data.nest.pattern < E.EGG_PATTERNS) ? Math.floor(data.nest.pattern) : 0 };
             S.eggsSeen[S.nest.kind] = true;
+        }
+        S.rar = {}; S.keepRar = {};
+        loadRar(data.rar);
+        for (id in S.owned) if (S.owned.hasOwnProperty(id) && S.owned[id]) {      // migration: every owned blend keeps at least one look (v0.7.0 saves get the plain one)
+            grantLevel1(id);
+            if (!DR.owned(S.rar[id]).length) S.rar[id].have[0] = 1;
         }
         n = parseFloat(data.luck);
         S.luck = (n >= 0) ? Math.min(E.LUCK_CAP, n) : 0;
@@ -1644,6 +1687,7 @@
         blend = blendById[id];
         isNew = !S.owned[id];
         S.owned[id] = true;
+        grantLevel1(id);            // the pot is the sure way in: it gives the plain look (level 1). Eggs bring the other looks
         S.found[key] = true;
         rare = R.roll(w.Math.random, S.rareOn);
         if (rare && !S.rares[R.rareId(id)]) { S.rares[R.rareId(id)] = true; newRare = true; }
@@ -1823,11 +1867,12 @@
                 meta.appendChild(pips);
                 card.appendChild(meta);
                 r.appendChild(card);
-                r.appendChild(el('span', 'msg', (S.reveal.rare ? '\u2605 A shimmering ' + rn + '!' : (S.reveal.isNew ? 'You hatched ' + rn + '!' : 'It is ' + rn + ' again!'))));
+                r.appendChild(el('span', 'msg', (S.reveal.rare ? '\u2605 A shimmering ' + rn + '!' : (S.reveal.isNew ? 'You hatched ' + rn + '!' : (S.reveal.newLevel ? rn + ' again, with a new look!' : 'It is ' + rn + ' again!')))));
                 if (S.reveal.refund) {
                     r.appendChild(el('span', 'sold', 'Repeat sold: +' + pct(S.reveal.sold) + '% luck for your next egg'));
                     r.appendChild(el('span', 'hint', 'Your ' + EGG_COST + ' sparks fly back to the jar. Try another egg!'));
                 } else r.appendChild(el('span', 'hint', S.reveal.rare && !S.reveal.isNew ? 'A new shimmering twin for your Collection.' : 'Find it under Blends on any stage.'));
+                if (S.reveal.newLevel) r.appendChild(el('span', 'hint lvlnote', 'New look unlocked: ' + E.TIER_NAMES[S.reveal.level - 1] + '. Open ' + rn + ' in your Collection to see it.'));
                 if (S.reveal.used > 0) r.appendChild(el('span', 'hint', 'That egg had +' + pct(S.reveal.used) + '% luck.'));
             } else {
                 r.appendChild(el('span', 'msg', 'Twinkle! You already have every blend, so your sparks came back.'));
@@ -2005,7 +2050,7 @@
     // The egg rolls a tier first (see js/eggs.js), then a blend of that tier. A repeat is "sold": the sparks come back and it
     // banks luck (more for a rarer tier) that the next egg spends.
     function hatch() {
-        var bl = blendList(), pick, rare = false, newRare = false, refund = false, i, items = [], look = S.nest, boost, used, sold = 0, kind;
+        var bl = blendList(), pick, rare = false, newRare = false, refund = false, i, items = [], look = S.nest, boost, used, sold = 0, kind, draw;
         if (!S.nest) { S.hatching = false; return; }       // nothing in the nest (already hatched): never roll a free friend
         var fx = S.screen === 'collect' && !reducedMotion();
         S.nest = null;
@@ -2022,11 +2067,15 @@
             pick = E.rollBlend(w.Math.random, items, S.luck, boost);
             S.luck = 0;                                       // the luck was spent on this egg
             S.owned[pick.id] = true;
+            // One draw from THIS creature's ticket bag decides its look (rarity level). A level it did not have is unlocked, a level
+            // it already had is a duplicate. No lower levels are given for free.
+            draw = DR.pickTier(RAR_STRATEGY, rarOf(pick.id) || DR.newState(RAR_STRATEGY), w.Math.random);
+            S.rar[pick.id] = draw.state;
             rare = R.roll(w.Math.random, S.rareOn);
             if (rare && !S.rares[R.rareId(pick.id)]) { S.rares[R.rareId(pick.id)] = true; newRare = true; }
-            refund = !pick.isNew && !newRare;
+            refund = !pick.isNew && !newRare && !draw.fresh.length;
             if (refund) { S.sparks = Math.min(SPARK_CAP, S.sparks + EGG_COST); sold = E.sellLuck(pick.tier); S.luck = E.addLuck(0, sold); if (fx) S.sparkHold = EGG_COST; }
-            S.reveal = { id: pick.id, rare: rare, isNew: pick.isNew, refund: refund, tier: pick.tier, sold: sold, used: used };
+            S.reveal = { id: pick.id, rare: rare, isNew: pick.isNew, refund: refund, tier: pick.tier, sold: sold, used: used, level: draw.tier, newLevel: draw.fresh.length > 0 };
             toast(refund ? 'Same friend again, ' + charById[pick.id].name + '. Sparks back and +' + pct(sold) + '% luck!' : 'Your egg hatched: ' + (rare ? 'a shimmering ' : '') + charById[pick.id].name + '!');
         }
         if (refund || !pick) chime([84, 88]);                                              // a repeat: a soft two note chime, the star chimes on arrival
