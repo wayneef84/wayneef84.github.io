@@ -9,6 +9,16 @@
 (function (w) {
     'use strict';
     var releases = [
+        { version: '0.8.0', date: '2026-11-04', season: 1,
+          notes: [
+              'Every friend can now have 6 looks (grey, green, blue, purple, gold, red). Each look adds something to the picture: a glow ring, sparkles, a halo, a ribbon bow, orbiting stars.',
+              'Eggs now draw the look of the friend that hatches from a bag of tickets that belongs to that friend. A full set of looks for one friend takes at most 26 hatches of that friend.',
+              'A repeat friend with a new look is kept. A repeat with a look you already have still gives your sparks back.',
+              'Tap a friend in the Collection to see its portrait. Spin the rarity reel with the up and down buttons, the arrow keys or a swipe. Looks you do not have yet are dimmed with a lock and the word Locked.',
+              'A new Checklist screen lists every friend by season, newest first. Open a season to see who is found in color and who is still hiding as an outline.',
+              'Your old saves load as they are. Every friend you own keeps the plain look.'
+          ],
+          newCreatures: [] },
         { version: '0.7.0', date: '2026-11-04', season: 1,
           notes: [
               'A clearer spark icon: a gold star on a dark badge, easy to see on every world.',

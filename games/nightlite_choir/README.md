@@ -2,7 +2,7 @@
 
 A cozy music game for a young child. Little creatures each sing a short loop. Put them on a stage and the loops layer into a song. Three worlds: the Night Garden, the Toy Attic and the Star Observatory. All three doors are open.
 
-Status: v0.7.0 (clearer spark icon, graded egg taps, livelier hatch reveal, seasons, in-game Changelog). 12 base creatures, free sparks, eggs, a Mixing pot for 2 to 5 friends, a Discovery book, 21 blend creatures and rare shimmer versions.
+Status: v0.8.0 (rarity looks with a per-friend ticket bag, portrait with a rarity reel, a Checklist screen). 12 base creatures, free sparks, eggs, a Mixing pot for 2 to 5 friends, a Discovery book, 21 blend creatures and rare shimmer versions.
 
 ## Play
 Open `index.html` (works from file:// and GitHub Pages) or visit games/nightlite_choir/ on the site.
@@ -31,6 +31,11 @@ Open `index.html` (works from file:// and GitHub Pages) or visit games/nightlite
 - A new friend pops out with a name card. A repeat melts into a star that flies to the spark counter.
 - Every friend has a season badge (S1 for all so far).
 - Changelog: open it from Settings or the door screen. It lists every version and the Season 1 friends.
+
+## v0.8.0 additions
+- Every blend can show up in 6 looks (grey, green, blue, purple, gold, red). A look adds a glow ring, sparkles, a halo, a bow and stars. Eggs bring new looks, the Mixing pot gives the plain one.
+- Tap a friend in the Collection for its portrait. Spin the rarity reel (buttons, up and down arrows, or swipe). Looks not found yet are dimmed with a lock and the word Locked.
+- Checklist: a screen of its own with "X of Y found" and one row per season, newest first. Tap a season to open it.
 
 ## More
 [DESIGN.md](DESIGN.md) | [IP-GUARDRAILS.md](IP-GUARDRAILS.md) | [ARCHITECTURE.md](ARCHITECTURE.md) | [ASSET_LOG.md](ASSET_LOG.md) | [RECIPES_CLAUDE.md](RECIPES_CLAUDE.md)

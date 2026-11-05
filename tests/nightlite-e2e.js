@@ -89,6 +89,18 @@ var SAVE = JSON.stringify({ v: 6, app: 'v0.7.0', sparks: 30, blends: ['mossweave
     }
     await page.close();
 
+    // ---- share link and real egg taps
+    page = await newPage();
+    await page.goto(URL + '?w=attic&mix=mossweave.clopsy.glintwand');
+    await page.waitForSelector('#screenWorld:not([hidden])');
+    assert((await page.locator('#stage .slot.on').count()) >= 2, 'share link puts friends on the stage');
+    await page.click('#doorsBtn');
+    await openCollection(page);
+    await page.click('#eggGet');
+    for (var t = 0; t < 12 && !(await page.isVisible('#nestReveal')); t++) { if (await page.locator('#eggBtn:not([disabled])').count()) await page.click('#eggBtn', { timeout: 1500 }).catch(function () {}); await page.waitForTimeout(200); }
+    await page.waitForSelector('#nestReveal', { timeout: 6000 });
+    await page.close();
+
     // ---- 4. reduced motion
     page = await newPage({ reducedMotion: 'reduce' });
     assert.strictEqual(await page.evaluate(function () { return window.Nightlite.reducedMotion(); }), true);

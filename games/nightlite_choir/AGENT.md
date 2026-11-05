@@ -1,5 +1,6 @@
 # Nightlite Choir+: agent notes
 
+- 2026-11-04: v0.8.0 (branch claude/nightlite-polish): drops module and simulation, per-creature ticket bag with save v7 migration, rarity looks (`tierFx`), portrait dialog with accessible rarity reel, checklist screen, tests incl. `tests/nightlite-e2e.js`.
 - 2026-11-04: v0.7.0 polish (branch claude/nightlite-polish): spark icon, tap grades, reveal and repeat-to-star, seasons badge, Changelog dialog (`js/changelog.js`). Playwright at 390x844 over file://: no console errors, tap grades, new and repeat reveal, changelog open and close and focus trap, reduced motion. Not verified: real sound, iOS, real touch.
 - 2026-11-02: stages are scenes, one per world (Garden 8, Attic 9, Observatory 10; `js/layout.js`, `S.stages`, `S.slots` is an alias, use `setSlots`). Share links are `?w=<world>&mix=...`. Tested with node only (layout, stages, links, Save/Load). Not verified: the look in a browser (390x844, 360x740, 768x1024), real touch drag, sound.
 - 2026-11-02: v0.6.0 egg and Collection polish (constants at the top of app.js: SPARK_EVERY 8, WISH_GIVES 6, EGG_COST 3, HATCH_SECS 12, WARM_SHAVE 3, EGG_RARE_ODDS 5). Playwright at 390x844: warm, hatch, preview layout checked. Not verified: real sound, iOS.

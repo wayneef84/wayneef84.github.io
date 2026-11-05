@@ -1,5 +1,15 @@
 # Nightlite Choir+: Changelog
 
+## v0.8.0 - Rarity looks, ticket bag, portrait reel, checklist (2026-11-04)
+- Drops: `js/drops.js` (`NightliteDrops.pickTier(strategyId, state, rng)`, UMD) with five strategies (flat, auto-lower, chain, bag, pity). `scripts/nightlite-rarity-sim.js` runs 10,000 trials each over the real tier odds and creature count. The bag is the only strategy with a hard ceiling. Results and the chosen numbers: docs/RARITY_STRATEGIES.md.
+- Ticket bag: one bag per blend, 1000 tickets (500/280/140/60/19/1), a new look removes 1 ticket, a repeat look removes a bigger bite (125/70/35/15/5/1), refill only at empty. A full set of 6 looks for one blend is at most 26 hatches of that blend (average 24.6). No lower looks are given free. A repeat blend that unlocks a new look is kept, a repeat of a look you have is sold as before.
+- Save v7: `rar` per blend (levels and bag). A v0.7.0 save loads unchanged and every owned blend gets the plain look. Newer-save entries are kept. Export, import, Drive and share links are unchanged.
+- Looks in the art: `NightliteArt.make(spec, horror, level)` stacks a glow ring, a second ring with sparkles, a halo, a ribbon bow and orbiting stars. The same rows are data on each blend as `tierFx` for a later animated stage.
+- Portrait dialog with a rarity reel (buttons, ArrowUp and ArrowDown, swipe, polite live region). Locked looks are dimmed with a lock icon and the words "Locked". Opens from a Collection card.
+- Checklist screen (`js/checklist.js`): total, then one disclosure row per season, newest first, found in color and unfound as dim outlines. The Collection keeps the total and a button.
+- Retiring friends is not built (decision 2026-11-04).
+- Tests: drops (determinism, bag bound, refill), save migration from v0.7.0, checklist counts, `tests/nightlite-e2e.js` (Playwright at 390x844 over file://).
+
 ## v0.7.0 - Polish: spark icon, egg taps, reveal, seasons, changelog (2026-11-04)
 - Spark icon: the thin emoji sparkle is replaced by a gold star on a dark rounded badge (egg cost, sparkpill, Wish, Mix, banner). 3.5:1 or better against every theme (checked, ASSET_LOG.md).
 - Egg tap quality: each warm tap rolls Perfect (8%, hatches at once), Great (4 s off), Good (3 s), Nice (2 s). Floating label, a different chime and sparkle per grade, and a screen reader announcement. Nothing ever adds time. Average is about 4.1 taps, as before (4 taps of 3 s). `HATCH_SECS` stays 12. Tier and rarity odds unchanged.

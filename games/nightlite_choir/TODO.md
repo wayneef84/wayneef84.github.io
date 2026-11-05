@@ -26,6 +26,10 @@
 - [ ] Milestone 4: polish, tests, docs, final catalog update
 - [x] v0.7.0: spark icon contrast, egg tap grades, reveal animations, seasons badge, Changelog dialog
 - [ ] Stage-animation phase: per-character sprite parts (creature field `parts`, reserved and null today)
-- [ ] Tier and rarity rework (Wayne, separate)
+- [x] v0.8.0: rarity looks, per-creature ticket bag, portrait reel, checklist screen, drops simulation
+- [ ] Wayne to review the bag numbers (docs/RARITY_STRATEGIES.md) and say if 26 hatches per full set of looks feels right
+- [ ] Animated stage phase can reuse the `tierFx` rows on each creature
+- [ ] Retiring friends: not built. Only the Vault version is safe (see docs/RARITY_STRATEGIES.md)
+- [ ] Base friends have no rarity looks (they are not hatched). Decide whether they should
 - [ ] Wayne to listen to the tap and reveal chimes on a real phone, and check the star flight on iOS
 - [ ] Possible later: pause button, free-form dragging of friends on the scene, spooky night mode

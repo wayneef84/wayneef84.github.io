@@ -1,6 +1,6 @@
 # Nightlite Choir+: Design
 
-Status: milestones 1 (Night Garden), 2a (Toy Attic), 2b (Star Observatory) and 3 (sparks, eggs, Mixing pot, 6 blends) built. Written 2026-10-28, updated 2026-11-04 (v0.7.0 polish: tap grades, reveal, seasons, Changelog).
+Status (v0.8.0 adds rarity looks, the ticket bag, the portrait reel and the Checklist, see the end of this file): milestones 1 (Night Garden), 2a (Toy Attic), 2b (Star Observatory) and 3 (sparks, eggs, Mixing pot, 6 blends) built. Written 2026-10-28, updated 2026-11-04 (v0.7.0 polish: tap grades, reveal, seasons, Changelog).
 
 ## Concept
 A cozy collect-and-arrange music game for a young child. Little creatures hatch from eggs. Each one sings a short loop. Put them on a stage and the loops layer into a song. Standalone web game, no accounts, no network, no ads, no purchases.

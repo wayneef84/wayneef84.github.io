@@ -29,7 +29,7 @@
     var HATCH_SECS = 12;           // an egg hatches in about 12 seconds of looking at the game
     // Each tap on the egg rolls a grade (Perfect, Great, Good, Nice) in js/eggs.js (TAP_GRADES). Every grade takes time off, none adds any.
     var HATCH_ANIM_MS = 1500;      // crack and pop before the reveal
-    var GAME_VERSION = 'v0.7.0';   // the game version, written into every save as "app" (keep in step with js/catalog.js and INFO.md)
+    var GAME_VERSION = 'v0.8.0';   // the game version, written into every save as "app" (keep in step with js/catalog.js and INFO.md)
     var WHATS_NEW = [
         { v: 'v0.6.0', date: '2026-11-02', items: ['Each world has its own bigger stage with friends arranged on a scene.', 'Sparks come faster and Wish on a star gives 6.', 'Eggs cost 3 sparks and hatch in about 12 seconds. Tap to warm them: sparkles and a rising note. Hatching is animated.',
             'Every friend now has a color tier: grey, green, blue, purple, gold and red. Eggs roll a tier first, so gold and red are special.',

@@ -400,7 +400,7 @@ assert.strictEqual(ns.saveNewer, true, 'newer save noticed');
 assert.strictEqual(ns.saveApp, 'v0.9.0');
 nw.Nightlite.saveProgress();
 var back = JSON.parse(store['nightlite.save']);
-assert.strictEqual(back.app, 'v0.7.0', 'the save is stamped with this game version');
+assert.strictEqual(back.app, 'v0.8.0', 'the save is stamped with this game version');
 assert(back.blends.indexOf('futurebeast') >= 0 && back.found.indexOf('a+b') >= 0 && back.rares.indexOf('futurebeast_rare') >= 0, 'unknown entries from a newer game are kept');
 assert(back.rares.indexOf('Bad Id!') < 0, 'unsafe ids are not kept');
 store = { 'nightlite.save': JSON.stringify({ v: 5, sparks: 3, blends: ['futurebeast'] }) };
@@ -653,7 +653,7 @@ console.log('nightlite tests passed (' + checked + ' recipe orders, ' + model.re
     assert.ok(taps / 20000 > 3.7 && taps / 20000 < 4.5, 'average taps stays near the old 4 (' + (taps / 20000) + ')');
     // changelog: newest first, ids real, no repeats, Season 1 list covers every creature
     for (i = 1; i < CL.releases.length; i++) assert.ok(R.compareVersions('v' + CL.releases[i - 1].version, 'v' + CL.releases[i].version) > 0, 'newest first');
-    assert.strictEqual(CL.releases[0].version, '0.7.0');
+    assert.strictEqual(CL.releases[0].version, '0.8.0');
     CL.releases.forEach(function (r) { assert.strictEqual(typeof r.season, 'number'); assert.ok(r.notes.length > 0); r.newCreatures.forEach(function (id) { assert.ok(all[id], 'changelog id exists: ' + id); ok++; }); });
     same(CL.seasonIds(1).slice().sort(), Object.keys(all).sort(), 'Season 1 list is every creature, once');
     console.log('v0.7.0 checks passed (' + ok + ' changelog ids)');
