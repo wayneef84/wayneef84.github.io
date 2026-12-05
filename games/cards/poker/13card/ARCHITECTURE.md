@@ -2,7 +2,7 @@
 
 ## Layers
 
-`ffa.js` (pure, no DOM) holds rules, scoring, settlement, save and NPC search. `ffa-ui.js` is the page: seats, human rows, drag and tap, round flow. `faces.js` builds SVG faces. `card-anim.js` is the shared animation helper.
+`ffa.js` (pure, no DOM) holds rules, scoring, settlement, save and NPC search. `ffa-ui.js` is the page: seats, human rows, drag and tap, round flow. `fx.js` holds pure visual helpers (coin stack level, balance count-up). `faces.js` builds SVG faces. `card-anim.js` is the shared animation helper.
 
 ## Scoring (scoreRound)
 
@@ -28,3 +28,7 @@ Tie rule: if every payer's debt can be split in whole coins in proportion to wha
 ## Flow
 
 idle, dealing, arrange, reveal (back, middle, front: flips, flash, sweep), settle (coins fly, balances saved), done. A round token drops stale timers when a new round starts.
+
+## Layout and motion
+
+The options drawer, opponent detail tray and results sheet are overlays toggled with an `.open` class (`showPanel`, `hidePanel`), so they never move the table. The banner, seat change line and footer have fixed minimum sizes for the same reason. The deal and coin flyers are custom nodes handed to `CardAnim`; CSS keyframes inside them add the arc and shadow. `body.calm` is set when `CardAnim.reduced()` is true and turns off CSS transitions and keyframes.

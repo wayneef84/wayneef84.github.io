@@ -7,3 +7,5 @@
 - [ ] Big 2 with dealing options (deal all, deal in 4s, deal to 13 each).
 - [ ] Optional per-NPC difficulty and a "special hands" rule (dragon, three flushes).
 - [ ] Real-device check of drag on iOS Safari.
+- [ ] Real-device check of the v2.1.0 arcs, drawer and results sheet.
+- [ ] On small phones your rows start below the fold. Consider a more compact seat layout.

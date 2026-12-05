@@ -1,10 +1,10 @@
 # 13 Card Poker - Info
 
 **Type:** Game
-**Version:** v2.0.1
+**Version:** v2.1.0
 **Directory:** `games/cards/poker/13card/`
 **Parent Project:** F.O.N.G.
-**Last Updated:** 2026-11-01
+**Last Updated:** 2026-12-04
 
 ## Dependencies
 
