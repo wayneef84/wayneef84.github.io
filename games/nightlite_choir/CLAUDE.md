@@ -16,3 +16,5 @@ State (v0.4.0, Milestone 3): door screen plus all three worlds (Night Garden, To
 
 
 Milestone 3 rules: the 12 base creatures stay free and always available. Blends are extra things to collect. Never add timers that punish, streaks, daily bonuses, countdown pressure, ads, purchases or a network call. Keep the sparks free. Recipes, costs and numbers are invented here: do not copy any other game's creature combinations or structure, and avoid the vocabulary listed in IP-GUARDRAILS.md. No tier or grade labels on creatures. New blend: add an entry in `js/worlds/blends.js` (two parents from different worlds, C pentatonic, own role), add the name check in [ASSET_LOG.md](ASSET_LOG.md), update the recipe table in [DESIGN.md](DESIGN.md).
+
+v0.10.0 adds: neighbor hellos and shy friends (`js/friends.js`, `js/worlds/pals.js`, `L.pairs`). A friend a child has met is never removed. New shy friends need a name check in ASSET_LOG.md.

@@ -27,6 +27,11 @@
                { x: 22, y: 84, s: 1 }, { x: 50, y: 78, s: 0.97 }, { x: 78, y: 84, s: 1 }];
     var DATA = { garden: GARDEN, attic: ATTIC, observatory: OBS };
 
+    // Spots that stand side by side (same row): these two can say hello
+    var PAIRS = { garden: [[0, 1], [1, 2], [3, 4], [5, 6], [6, 7]],
+                  attic: [[0, 1], [1, 2], [3, 4], [4, 5], [6, 7], [7, 8]],
+                  observatory: [[0, 1], [1, 2], [3, 4], [4, 5], [5, 6], [7, 8], [8, 9]] };
+
     function has(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(DATA, id); }
     function cap(id) { return has(id) ? DATA[id].length : GARDEN.length; }
     function spots(id) {
@@ -45,8 +50,13 @@
         }
         return out;
     }
+    function pairs(id) {
+        var src = has(id) ? PAIRS[id] : PAIRS.garden, out = [], i;
+        for (i = 0; i < src.length; i++) out.push([src[i][0], src[i][1]]);
+        return out;
+    }
     function isWorld(id) { return has(id); }
 
-    w.NightliteLayout = { cap: cap, spots: spots, shelves: shelves, isWorld: isWorld, SIZE_PCT: SIZE_PCT, ASPECT: ASPECT };
+    w.NightliteLayout = { cap: cap, spots: spots, shelves: shelves, pairs: pairs, isWorld: isWorld, SIZE_PCT: SIZE_PCT, ASPECT: ASPECT };
     if (typeof module !== 'undefined' && module.exports) module.exports = w.NightliteLayout;
 })(typeof window !== 'undefined' ? window : this);

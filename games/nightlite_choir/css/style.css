@@ -544,3 +544,23 @@ button.ocard:focus-visible { outline: 4px solid var(--text); outline-offset: 2px
 .bookpager { display: flex; align-items: center; gap: 8px; }
 .bookpager .btn { flex: 0 0 auto; min-width: 56px; min-height: 48px; }
 .bookpager .pnum { flex: 1 1 auto; text-align: center; font-weight: 800; font-size: 0.9rem; }
+
+/* v0.10.0 neighbor hellos and the shy friend */
+.tiles.five { gap: 5px; }
+.stage .slot.hi-l { animation: helloL calc(var(--beat) * 2) ease-in-out; }
+.stage .slot.hi-r { animation: helloR calc(var(--beat) * 2) ease-in-out; }
+@keyframes helloL { 0%, 100% { transform: translate(-50%, -50%); } 30%, 70% { transform: translate(-34%, -56%) rotate(11deg); } 50% { transform: translate(-30%, -50%) rotate(14deg); } }
+@keyframes helloR { 0%, 100% { transform: translate(-50%, -50%); } 30%, 70% { transform: translate(-66%, -56%) rotate(-11deg); } 50% { transform: translate(-70%, -50%) rotate(-14deg); } }
+.stage .hello { position: absolute; z-index: 900; transform: translate(-50%, -50%); font-size: 1.8rem; color: #ff9fc0; text-shadow: 0 0 8px rgba(0, 0, 0, 0.6); pointer-events: none; opacity: 0; animation: helloHeart calc(var(--beat) * 2) ease-out; }
+@keyframes helloHeart { 0% { opacity: 0; transform: translate(-50%, -20%) scale(0.4); } 40%, 70% { opacity: 1; transform: translate(-50%, -80%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -140%) scale(0.9); } }
+/* The shy friend leans in from the top right corner, under the friends on stage */
+.stage .peek { position: absolute; z-index: 1; right: 0; top: 0; width: 19%; min-width: 56px; padding: 0; border: 0; background: transparent; cursor: pointer; overflow: hidden; border-radius: 0 22px 0 0; }
+.peek img { display: block; width: 100%; pointer-events: none; transform: translateX(42%) rotate(-24deg); animation: peekBob 2.6s ease-in-out infinite; }
+.peek1 img { transform: translateX(26%) rotate(-18deg); }
+.peek2 img { transform: translateX(8%) rotate(-10deg); }
+@keyframes peekBob { 0%, 100% { margin-top: 0; } 50% { margin-top: 5px; } }
+.peek .pdots { display: flex; justify-content: flex-end; gap: 4px; padding: 2px 8px 3px 0; }
+.peek .pdots i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--text); }
+.peek .pdots i.lit { background: var(--accent); border-color: var(--accent); }
+.peek:focus-visible { outline: 4px solid var(--text); outline-offset: -4px; }
+@media (prefers-reduced-motion: reduce) { .peek img, .stage .slot.hi-l, .stage .slot.hi-r { animation: none; } .stage .hello { display: none; } }

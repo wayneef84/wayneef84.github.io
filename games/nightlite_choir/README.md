@@ -2,7 +2,7 @@
 
 A cozy music game for a young child. Little creatures each sing a short loop. Put them on a stage and the loops layer into a song. Three worlds: the Night Garden, the Toy Attic and the Star Observatory. All three doors are open.
 
-Status: v0.9.0 (Season 2, fast wish bonus, drag friends around the stage). 12 base creatures, free sparks, eggs, a Mixing pot for 2 to 5 friends, a Discovery book, 54 blend creatures and rare shimmer versions.
+Status: v0.10.0 (neighbor hellos, a shy friend, Season 2, drag friends around the stage). 12 base creatures, free sparks, eggs, a Mixing pot for 2 to 5 friends, a Discovery book, 54 blend creatures and rare shimmer versions.
 
 ## Play
 Open `index.html` (works from file:// and GitHub Pages) or visit games/nightlite_choir/ on the site.
@@ -38,6 +38,10 @@ Open `index.html` (works from file:// and GitHub Pages) or visit games/nightlite
 - Every blend can show up in 6 looks (grey, green, blue, purple, gold, red). A look adds a glow ring, sparkles, a halo, a bow and stars. Eggs bring new looks, the Mixing pot gives the plain one.
 - Tap a friend in the Collection for its portrait. Spin the rarity reel (buttons, up and down arrows, or swipe). Looks not found yet are dimmed with a lock and the word Locked.
 - Checklist: a screen of its own with "X of Y found" and one row per season, newest first. Tap a season to open it.
+
+## v0.10.0 additions
+- Friends side by side say hello with a heart while they sing.
+- Someone shy peeks from the corner. Put 3 friends on a stage and they join for good.
 
 ## v0.9.0 additions
 - Season 2, First snow: 12 snowy blends (badge S2).

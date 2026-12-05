@@ -195,3 +195,8 @@ Every Wish gives 6 as before. Tapping fast adds a bonus: a tap within 250 ms of 
 ## Pot and Collection (v0.9.0)
 - The pot empties after every mix, match or not, and an Empty pot button clears it.
 - Discovery book: 5 recipes per page with Back and Next. My blends: owned friends only, 12 per page, plus a line with how many are left (the Checklist has the outlines).
+
+## Friendship moments (v0.10.0, 2026-12-05)
+- Neighbor hellos reward placement without words. Calm by design: one pair at a time, no new sound.
+- The shy friend is guaranteed: 3 friends on stage, no chance roll, timer or cost, and Undo never removes it. Constants `JOIN_AT` 3, `JOIN_SECS` 2, `HELLO_EVERY` 5 in `js/friends.js`.
+- Shy friends are kept apart from blends so recipe and egg counts do not change.

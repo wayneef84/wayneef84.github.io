@@ -9,6 +9,12 @@
 (function (w) {
     'use strict';
     var releases = [
+        { version: '0.10.0', date: '2026-12-05', season: 2,
+          notes: [
+              'Friends who stand side by side now lean in and say hello with a little heart while they sing.',
+              'Someone shy is peeking from the corner of the stage. Put three friends on stage and they will feel brave enough to join, and stay for good.'
+          ],
+          newCreatures: [] },
         { version: '0.9.0', date: '2026-11-06', season: 2,
           notes: [
               'Season 2, First snow: 12 new snowy friends to mix and hatch. Every Season 1 friend stays.',
