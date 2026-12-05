@@ -1,5 +1,6 @@
 # Nightlite Choir+: agent notes
 
+- 2026-12-04: tray chips only change the tray, stage friends drag to move or swap (`moveSlot`), wish bonus doubles every second. Node tests and Playwright over file:// at 390x844 (mouse, and CDP touch events in Chromium). Not verified: real phone, iOS Safari, sound by ear.
 - 2026-11-04: v0.8.0 (branch claude/nightlite-polish): drops module and simulation, per-creature ticket bag with save v7 migration, rarity looks (`tierFx`), portrait dialog with accessible rarity reel, checklist screen, tests incl. `tests/nightlite-e2e.js`.
 - 2026-11-04: v0.7.0 polish (branch claude/nightlite-polish): spark icon, tap grades, reveal and repeat-to-star, seasons badge, Changelog dialog (`js/changelog.js`). Playwright at 390x844 over file://: no console errors, tap grades, new and repeat reveal, changelog open and close and focus trap, reduced motion. Not verified: real sound, iOS, real touch.
 - 2026-11-02: stages are scenes, one per world (Garden 8, Attic 9, Observatory 10; `js/layout.js`, `S.stages`, `S.slots` is an alias, use `setSlots`). Share links are `?w=<world>&mix=...`. Tested with node only (layout, stages, links, Save/Load). Not verified: the look in a browser (390x844, 360x740, 768x1024), real touch drag, sound.

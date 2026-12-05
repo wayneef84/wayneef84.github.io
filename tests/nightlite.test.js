@@ -792,9 +792,12 @@ console.log('v0.8.0 checklist checks passed');
     var WM = require(DIR + 'wishes.js'), st = null, t, t0 = 1000, i, seen = [];
     t = WM.tap(st, t0); assert.strictEqual(t.fast, false); assert.strictEqual(t.bonus, 0); assert.strictEqual(t.stars, 1); st = t.state;
     t = WM.tap(st, t0 + 200); assert.strictEqual(t.fast, true); assert.strictEqual(t.bonus, 1, 'first fast tap gives +1'); st = t.state;
-    // tap every 200 ms for 14 s: the bonus doubles every 2 s and stops at 32
-    for (i = 2; i <= 70; i++) { t = WM.tap(st, t0 + i * 200); st = t.state; if (seen.indexOf(t.bonus) < 0) seen.push(t.bonus); }
+    assert.strictEqual(WM.STEP_MS, 1000); assert.strictEqual(WM.FAST_MS, 250);
+    // tap every 200 ms for 14 s: the bonus doubles every 1 s and stops at 32
+    var at = {};
+    for (i = 2; i <= 70; i++) { t = WM.tap(st, t0 + i * 200); st = t.state; if (seen.indexOf(t.bonus) < 0) { seen.push(t.bonus); at[t.bonus] = i * 200; } }
     same(seen, [1, 2, 4, 8, 16, 32], 'bonus steps 1 2 4 8 16 32');
+    same([at[2], at[4], at[8], at[16], at[32]], [1000, 2000, 3000, 4000, 5000], 'one doubling per second');
     assert.strictEqual(t.bonus, WM.BONUS_CAP, 'hard cap'); assert.strictEqual(t.stars, 7);
     t = WM.tap(st, t0 + 70 * 200 + 251); assert.strictEqual(t.fast, false); assert.strictEqual(t.bonus, 0, 'a slow tap starts over');
     t = WM.tap(t.state, t0 + 70 * 200 + 251 + 250); assert.strictEqual(t.bonus, 1, 'exactly 250 ms still counts as fast');
@@ -891,3 +894,37 @@ console.log('newer save round trip checks passed');
     store = {};
 })();
 console.log('per-world tempo checks passed');
+
+// ---- moving friends on the stage: move, swap, undo, voices keep playing
+(function () {
+    store = {};
+    var a = loadWindow(seeded(71), true), A = a.Nightlite, st = A.state;
+    function on() { return JSON.stringify(Array.from({ length: 8 }, function (x, i) { return st.slots[i] || null; })); }
+    function row(list) { return JSON.stringify(Array.from({ length: 8 }, function (x, i) { return list[i] || null; })); }
+    A.enterWorld('garden'); A.addChar(A.charById.mossle); A.addChar(A.charById.dozemoon);
+    var va = { n: 'a' }, vb = { n: 'b' }; A.voices[0] = va; A.voices[1] = vb;
+    A.moveSlot(0, 5);
+    assert.strictEqual(on(), row([null, 'dozemoon', null, null, null, 'mossle']), 'moved to an empty spot');
+    assert(A.voices[5] === va && A.voices[1] === vb && !A.voices[0], 'the same voice follows the friend');
+    A.moveSlot(5, 1);
+    assert.strictEqual(on(), row([null, 'mossle', null, null, null, 'dozemoon']), 'swapped');
+    assert(A.voices[1] === va && A.voices[5] === vb);
+    assert.strictEqual(st.bpm, 90, 'moving keeps the tempo');
+    A.undo(); assert.strictEqual(on(), row([null, 'dozemoon', null, null, null, 'mossle']), 'undo swaps back');
+    assert(A.voices[5] === va && A.voices[1] === vb, 'undo of a move keeps the loops running');
+    A.undo(); assert.strictEqual(on(), row(['mossle', 'dozemoon']), 'undo moves back');
+    assert(A.voices[0] === va && A.voices[1] === vb);
+    // moves that do nothing add no undo step
+    A.moveSlot(0, 0); A.moveSlot(3, 4); A.moveSlot(0, 8); A.moveSlot(0, -1); A.moveSlot(0, NaN);
+    assert.strictEqual(on(), row(['mossle', 'dozemoon']));
+    A.undo(); assert.strictEqual(on(), row(['mossle']), 'the next undo is the last real action');
+    // an outline can be moved, a move to the last spot of a short list saves and shares
+    A.addChar(A.charById.clopsy); A.moveSlot(1, 7);
+    assert.strictEqual(A.shareUrl().split('&mix=')[1], 'mossle.......clopsy');
+    A.saveMix(); same(JSON.parse(store['nightlite.mix']).slots[7], 'clopsy');
+    // a hand edited saved mix with a repeat loads one of each
+    store['nightlite.mix'] = JSON.stringify({ world: 'garden', bpm: 90, slots: ['mossle', 'mossle', 'clopsy'] });
+    A.loadMix(); assert.strictEqual(on(), row(['mossle', null, 'clopsy']), 'no duplicates on a stage');
+    store = {};
+})();
+console.log('stage move and swap checks passed');

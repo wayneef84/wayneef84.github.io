@@ -35,7 +35,7 @@ The placeholder names Orbi, Twinklit, Cometail and Moonmo were not cleared and w
 | Twirltail | Comet | Sweep | `whoosh` voice: airy noise band that opens and fades plus a thin glide that ends on G5 then E5 | Violet comet head, big pink swirl tail |
 | Ringhum | Humming planet | Soft drum | `thrum` voice: warm felt-mallet drum, pitch cycles C3 G3 E3 G3 | Periwinkle planet, pink ring, small pink cowgirl hat, humming note |
 
-Each world has its own stage (see "The stage" below). The first creature placed on a stage sets its tempo (Garden 90, Attic 100, Observatory 80), so a stage can mix friends from all worlds. A three-chip world switcher in the tray shows one world's four friends at a time and switches to that world's stage.
+Each world has its own stage (see "The stage" below). The first creature placed on a stage sets its tempo (Garden 90, Attic 100, Observatory 80), so a stage can mix friends from all worlds. A three-chip world switcher in the tray (plus a Blends chip) only changes which friends the tray offers. Stages are switched from the doors.
 
 ## The stage (v0.6.0)
 The stage is a scene, not a grid of buttons. The tray tiles stay as the selectors. Friends stand at fixed spots placed by percent of a 5:4 scene box (`js/layout.js`): back spots are higher and smaller (depth scale 0.7), front spots are lower and bigger (1.0), and front friends overlap back ones. A friend is 25% of the scene width times its scale, so about 59px at the back and 85px at the front on a 340px wide phone scene.
@@ -46,9 +46,9 @@ The stage is a scene, not a grid of buttons. The tray tiles stay as the selector
 | Toy Attic | 9 | Three shelf levels with three toys each, drawn with wooden planks under every level |
 | Star Observatory | 10 | An orbit around the middle of the sky, high friends small and low friends big. The dashed star-map lines join the friends in spot order |
 
-- Tap a tile: the friend goes to the first empty spot. Drag a tile onto any spot (an occupied spot is replaced). Tap a friend to send it home. Empty spots are soft dashed circles with a "+".
+- Tap a tile: the friend goes to the first empty spot. Drag a tile onto any spot (an occupied spot is replaced). Drag a friend on the stage to an empty spot, or onto another friend to swap (the loops keep running, Undo moves them back). Tap a friend to send it home. Empty spots are soft dashed circles with a "+".
 - Each friend bops on the beat with its own small phase and floats a note. While its voice plays it also pulses a soft glow. Friends the player has not found stay as still, silent dark silhouettes with a "?". Reduced motion turns all of it off.
-- Each world keeps its stage while the page is open. Leaving a world (or the Collection and the pot) stops the sound, coming back starts that stage again. Switching worlds clears Undo.
+- Each world keeps its stage while the page is open. Leaving a world (or the Collection and the pot) stops the sound, coming back starts that stage again. Switching worlds at the doors clears Undo.
 - Saves (`nightlite.mix`) keep the same shape plus the world id. Load puts the friends on that world's stage and drops extras beyond its capacity. Older 6-slot saves load as they are.
 
 ## Version 1 scope
@@ -190,7 +190,7 @@ A screen of its own, opened from a button on the Collection (which keeps just th
 | Flurrytune | Woolwhisk + Glazeglow + Hearthum + Driftwhirl + Mittenhop | 6 red | snowfall music box |
 
 ## Fast wishes (v0.9.0)
-Every Wish gives 6 as before. Tapping fast adds a bonus: a tap within 250 ms of the last one is fast, the bonus starts at 1 and doubles every 2 seconds of fast tapping without a break (1, 2, 4, 8, 16, 32), capped at 32. A slower tap starts over. More stars fly out at higher levels. Numbers are constants at the top of `js/wishes.js` (FAST_MS, STEP_MS, BONUS_CAP). The spark jar (99) is still the overall limit, so a few seconds of fast tapping fills it: lower the base or raise the jar if the boost should matter more.
+Every Wish gives 6 as before. Tapping fast adds a bonus: a tap within 250 ms of the last one is fast, the bonus starts at 1 and doubles every second of fast tapping without a break (1, 2, 4, 8, 16, 32), capped at 32. A slower tap starts over. More stars fly out at higher levels. Numbers are constants at the top of `js/wishes.js` (FAST_MS, STEP_MS, BONUS_CAP). The spark jar (99) is still the overall limit, so a few seconds of fast tapping fills it: lower the base or raise the jar if the boost should matter more.
 
 ## Pot and Collection (v0.9.0)
 - The pot empties after every mix, match or not, and an Empty pot button clears it.

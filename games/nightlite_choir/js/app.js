@@ -262,7 +262,7 @@
             (function (p) { p.classList.remove('pulse'); void p.offsetWidth; p.classList.add('pulse'); })(pills[i]);
         }
     }
-    // Wish (v0.9.0): every tap gives WISH_GIVES. Fast taps (js/wishes.js) add a bonus that doubles every 2 seconds of fast
+    // Wish (v0.9.0): every tap gives WISH_GIVES. Fast taps (js/wishes.js) add a bonus that doubles every second of fast
     // tapping (1, 2, 4, 8, 16, capped at 32) and throw more stars. The jar cap still applies. The tap state is never saved.
     var WISH_NOTES = [84, 86, 88, 91, 93, 96, 98];   // one note per boost level, rising, C pentatonic
     var wishSt = null;
@@ -495,6 +495,7 @@
     function phaseOf(idx) { return ((idx * 0.618 + 0.17) % 1); }
     function renderStage() {
         var st = $('stage'), i, spots = L.spots(worldId()), sh = L.shelves(worldId());
+        cancelDrag();       // the spots are rebuilt: a drag that is still going has nothing to drop from
         st.innerHTML = '';
         for (i = 0; i < sh.length; i++) {
             var pl = el('span', 'plank'); pl.style.top = sh[i] + '%'; pl.setAttribute('aria-hidden', 'true');
@@ -515,7 +516,7 @@
                     if (ch) { var gi = el('img'); gi.src = imgSrc(ch); gi.alt = ''; gi.draggable = false; b.appendChild(gi); }
                     b.appendChild(el('span', 'gq', '?'));
                     b.appendChild(el('span', 'x', '×'));
-                    b.setAttribute('aria-label', 'A friend you have not found yet, spot ' + (idx + 1) + '. Tap to remove.');
+                    b.setAttribute('aria-label', 'A friend you have not found yet, spot ' + (idx + 1) + '. Tap to remove, drag to move.');
                 } else if (ch) {
                     var im = el('img');
                     im.src = imgSrc(ch); im.alt = ch.name; im.draggable = false;
@@ -524,16 +525,17 @@
                     b.appendChild(el('span', 'x', '×'));
                     if (ch.rare) b.appendChild(el('span', 'rstar', '★'));
                     b.appendChild(seasonBadge(ch));
-                    b.setAttribute('aria-label', ch.name + (ch.rare ? ' (rare)' : '') + ', ' + seasonText(ch) + ', on spot ' + (idx + 1) + '. Tap to remove.');
+                    b.setAttribute('aria-label', ch.name + (ch.rare ? ' (rare)' : '') + ', ' + seasonText(ch) + ', on spot ' + (idx + 1) + '. Tap to remove, drag to move.');
                 } else {
                     b.appendChild(el('span', 'plus', '+'));
                     b.setAttribute('aria-label', 'Empty spot ' + (idx + 1));
                 }
                 b.onclick = function () {
-                    if (!S.slots[idx]) return;
+                    if (suppressClick || !S.slots[idx]) return;
                     if (!haveChar(chOf(S.slots[idx]))) toast('That friend is not in your Collection yet. Try an egg or the Mixing pot!');
                     removeAt(idx);
                 };
+                if (id) bindDrag(b, ch, idx);
                 st.appendChild(b);
             })(i);
         }
@@ -586,7 +588,7 @@
                 b.appendChild(el('span', 'cn', wd.chip || wd.short));
                 b.setAttribute('aria-pressed', on ? 'true' : 'false');
                 b.setAttribute('aria-label', 'Show friends from ' + wd.label);
-                b.onclick = function () { if (wd.id !== S.view) { if (setWorldView(wd)) startStage(); } };
+                b.onclick = function () { if (wd.id !== S.view) { S.view = wd.id; renderTiles(); } };     // the tray only: stages change at the doors
                 box.appendChild(b);
             })(w.NightliteWorlds[WORLD_ORDER[i]]);
         }
@@ -600,10 +602,10 @@
         bb.onclick = function () { if (S.view !== 'blends') { S.view = 'blends'; renderTiles(); } };
         box.appendChild(bb);
     }
-    // The friends shown in the tray: the shown world's four, or the blends you own
+    // The friends shown in the tray: one world's four (any world, whatever stage you are on), or the blends you own
     function viewList() {
         if (S.view === 'blends') return ownedBlendChars();
-        return S.world.chars;
+        return (L.isWorld(S.view) && w.NightliteWorlds[S.view]) ? w.NightliteWorlds[S.view].chars : S.world.chars;
     }
     function blendList() { return (model && model.valid) || []; }       // the one list of blends: tray, pot, eggs, book and counts
     function ownedBlendChars() {
@@ -703,6 +705,26 @@
         if (!anyVoice()) t0 = null;
         afterChange();
     }
+    // Move the friend on spot `from` to spot `to`. A friend already there swaps places with it.
+    // The playing loops are only re-labelled with their new spot, never restarted, so they stay in time.
+    function moveSlot(from, to) {
+        if (from === to || !(to >= 0 && to < cap()) || !S.slots[from]) return;
+        var next = S.slots.slice(0, cap());
+        next[to] = S.slots[from];
+        next[from] = S.slots[to] || null;
+        pushHistory();
+        moveVoices(next);
+        S.slots[from] = next[from];
+        S.slots[to] = next[to];
+        afterChange();
+    }
+    // Give each playing voice the spot its friend has in `next` (call before S.slots changes). `next` holds the same friends.
+    function moveVoices(next) {
+        var playing = {}, i, k;
+        for (k in voices) if (voices.hasOwnProperty(k)) { playing['id:' + S.slots[k]] = voices[k]; delete voices[k]; }
+        for (i = 0; i < cap(); i++) if (next[i] && playing.hasOwnProperty('id:' + next[i])) voices[i] = playing['id:' + next[i]];
+    }
+    function friendsOf(slots) { return slots.slice(0, cap()).filter(function (id) { return !!id; }).sort().join(); }
     function clearAll() {
         if (!firstFilled()) { toast('The stage is already empty.'); return; }
         pushHistory();
@@ -717,12 +739,13 @@
         return false;
     }
     function restore(snap) {
-        stopAllVoices();
-        setSlots(snap.slots.slice(0, cap()));
-        setBpm(snap.bpm > 0 ? snap.bpm : S.world.bpm);
+        var next = snap.slots.slice(0, cap()), bpm = snap.bpm > 0 ? snap.bpm : S.world.bpm, i;
+        for (i = 0; i < next.length; i++) if (next[i] && next.indexOf(next[i]) < i) next[i] = null;     // one of each friend per stage
+        if (bpm === S.bpm && friendsOf(next) === friendsOf(S.slots)) moveVoices(next); else stopAllVoices();     // same friends (a move undone): keep singing
+        setSlots(next);
+        setBpm(bpm);
         afterChange();
-        var i;
-        for (i = 0; i < cap(); i++) if (S.slots[i] && chOf(S.slots[i])) startVoice(i); else if (!(typeof S.slots[i] === 'string' && /^[a-z0-9_]{1,40}$/.test(S.slots[i]) && S.slots[i] !== '__proto__')) S.slots[i] = null;     // an outline (unknown id) stays
+        for (i = 0; i < cap(); i++) if (S.slots[i] && chOf(S.slots[i])) { if (!voices[i]) startVoice(i); } else if (!(typeof S.slots[i] === 'string' && /^[a-z0-9_]{1,40}$/.test(S.slots[i]) && S.slots[i] !== '__proto__')) S.slots[i] = null;     // an outline (unknown id) stays
     }
     function undo() {
         if (!history.length) { toast('Nothing to undo.'); return; }
@@ -816,7 +839,7 @@
         toastTimer = w.setTimeout(function () { t.className = 'toast'; }, 2800);
     }
 
-    // ---------------------------------------------------------------- drag from tray
+    // ---------------------------------------------------------------- drag from the tray, or from spot to spot on the stage
     function slotAt(x, y) {
         var e = d.elementFromPoint(x, y);
         while (e && e !== d.body) {
@@ -829,41 +852,58 @@
         var s = d.querySelectorAll('.slot.over'), i;
         for (i = 0; i < s.length; i++) s[i].classList.remove('over');
     }
-    function bindDrag(node, ch) {
+    function dropGhost(dr) {
+        if (dr.ghost && dr.ghost.parentNode) dr.ghost.parentNode.removeChild(dr.ghost);
+        dr.ghost = null;
+        if (dr.node) dr.node.classList.remove('lifted');
+        clearHover();
+    }
+    // The stage or the screen changed under a drag: nothing will be dropped (the release is still swallowed, not read as a tap).
+    function cancelDrag() {
+        if (!drag) return;
+        drag.dead = true;
+        dropGhost(drag);
+    }
+    // from: the stage spot being dragged. Left out for a tray tile. ch may be missing for an outline of an unknown friend.
+    function bindDrag(node, ch, from) {
         if (!w.PointerEvent) return;
+        var onStage = (from !== undefined);
         node.addEventListener('pointerdown', function (e) {
-            if ((e.button && e.button > 0) || onStageIdx(ch.id) >= 0) return;
-            drag = { ch: ch, x: e.clientX, y: e.clientY, moved: false, ghost: null, id: e.pointerId };
+            if ((e.button && e.button > 0) || (!onStage && onStageIdx(ch.id) >= 0)) return;
+            if (drag && drag.moved && !drag.dead) return;          // one drag at a time: a second finger does not take over
+            drag = { ch: ch, node: node, x: e.clientX, y: e.clientY, moved: false, dead: false, ghost: null, id: e.pointerId };
             try { node.setPointerCapture(e.pointerId); } catch (err) {}
         });
         node.addEventListener('pointermove', function (e) {
-            if (!drag || drag.id !== e.pointerId) return;
+            if (!drag || drag.id !== e.pointerId || drag.dead) return;
             var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
             if (!drag.moved && Math.sqrt(dx * dx + dy * dy) > 12) {
                 drag.moved = true;
-                drag.ghost = el('img', 'ghost');
-                drag.ghost.src = imgSrc(ch);
+                if (ch) { drag.ghost = el('img', 'ghost' + (haveChar(ch) ? '' : ' unknown')); drag.ghost.src = imgSrc(ch); }
+                else drag.ghost = el('span', 'ghost unknown', '?');
                 d.body.appendChild(drag.ghost);
+                if (onStage) node.classList.add('lifted');
             }
             if (drag.moved) {
                 drag.ghost.style.left = e.clientX + 'px';
                 drag.ghost.style.top = e.clientY + 'px';
                 clearHover();
                 var s = slotAt(e.clientX, e.clientY);
-                if (s) s.classList.add('over');
+                if (s && s !== node) s.classList.add('over');
             }
         });
         function end(e, drop) {
             if (!drag || drag.id !== e.pointerId) return;
             var dr = drag; drag = null;
-            if (dr.ghost && dr.ghost.parentNode) dr.ghost.parentNode.removeChild(dr.ghost);
-            clearHover();
+            dropGhost(dr);
             if (dr.moved) {
                 suppressClick = true;
                 w.setTimeout(function () { suppressClick = false; }, 60);
-                if (drop) {
-                    var s = slotAt(e.clientX, e.clientY);
-                    if (s) addChar(dr.ch, parseInt(s.getAttribute('data-slot'), 10));
+                if (drop && !dr.dead) {
+                    var s = slotAt(e.clientX, e.clientY), to;
+                    if (!s) return;                                // dropped away from every spot: nothing changes
+                    to = parseInt(s.getAttribute('data-slot'), 10);
+                    if (onStage) moveSlot(from, to); else addChar(dr.ch, to);
                 }
             }
         }
@@ -1509,17 +1549,17 @@
         d.body.className = isWorld ? 'screen-world world-' + name : 'screen-' + name;
         $('toast').className = 'toast';
         stopPreview();
+        cancelDrag();
         w.scrollTo(0, 0);
     }
-    // Show a world's look, stage and friends. Each world has its own stage: switching to another world's stage
-    // stops the old voices and clears undo (the old stage stays in memory). Same world: sound and history untouched.
-    // Returns true when the stage changed (the caller starts that stage's voices).
+    // Show a world's look, stage and friends (doors, Load, shared links, coming back). Each world has its own stage:
+    // switching to another world's stage stops the old voices and clears undo (the old stage stays in memory).
+    // Same world: sound and history untouched. The caller starts the stage's voices. The tray chips never come here.
     function setWorldView(world) {
-        var changed = false;
         S.world = world;
         S.view = world.id;
         if (L.isWorld(world.id) && S.slots !== S.stages[world.id]) {
-            stopAllVoices(); history = []; S.slots = S.stages[world.id]; changed = true;
+            stopAllVoices(); history = []; S.slots = S.stages[world.id];
         }
         setBpm(firstFilled() && S.tempos[worldId()] ? S.tempos[worldId()] : world.bpm);      // a stage that already has creatures gets its own tempo back
         applyTheme(world.theme);
@@ -1528,7 +1568,6 @@
         $('screenWorld').setAttribute('aria-label', world.label);
         d.body.className = 'screen-world world-' + world.id;
         afterChange();
-        return changed;
     }
     function startStage() {
         var i;
@@ -2591,7 +2630,7 @@
         loadSharedMix();
 
         // Test/debug hook (not used by the UI).
-        w.Nightlite = { state: S, hatch: hatch, saveProgress: saveProgress, loadProgress: loadProgress, worlds: worlds, addChar: addChar, ensureCtx: ensureCtx, voices: voices, enterWorld: enterWorld, tick: tick, charById: charById, model: model, potPick: potPick, mixPot: mixPot, resetPot: resetPot, wish: wish, shareUrl: shareUrl, renderStage: renderStage, loadMix: loadMix, saveMix: saveMix, removeAt: removeAt, undo: undo, clearAll: clearAll, openChangelog: openChangelog, closeChangelog: closeChangelog, openPortrait: openPortrait, closePortrait: closePortrait, spinReel: spinReel, reducedMotion: reducedMotion, warmEgg: warmEgg, getEgg: getEgg };
+        w.Nightlite = { state: S, hatch: hatch, saveProgress: saveProgress, loadProgress: loadProgress, worlds: worlds, addChar: addChar, ensureCtx: ensureCtx, voices: voices, enterWorld: enterWorld, tick: tick, charById: charById, model: model, potPick: potPick, mixPot: mixPot, resetPot: resetPot, wish: wish, shareUrl: shareUrl, renderStage: renderStage, loadMix: loadMix, saveMix: saveMix, removeAt: removeAt, moveSlot: moveSlot, undo: undo, clearAll: clearAll, openChangelog: openChangelog, closeChangelog: closeChangelog, openPortrait: openPortrait, closePortrait: closePortrait, spinReel: spinReel, reducedMotion: reducedMotion, warmEgg: warmEgg, getEgg: getEgg };
     }
 
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();

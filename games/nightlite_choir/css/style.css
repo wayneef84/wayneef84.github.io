@@ -90,6 +90,8 @@ body.world-garden .stage { background: radial-gradient(ellipse 95% 48% at 50% 11
 }
 .stage .slot::before { content: ''; position: absolute; left: 12%; right: 12%; bottom: 3%; height: 14%; border-radius: 50%; background: radial-gradient(ellipse, rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0) 70%); pointer-events: none; opacity: 0; }
 .stage .slot.on::before { opacity: 1; }
+.stage .slot.on, .stage .slot.outline { touch-action: none; -webkit-touch-callout: none; }      /* a friend can be dragged to another spot */
+.stage .slot.lifted { opacity: 0.35; }
 .stage .slot:not(.on):not(.outline) { border: 3px dashed rgba(190, 220, 190, 0.45); border-radius: 50%; background: rgba(255, 255, 255, 0.04); }
 .slot.over, .stage .slot.over:not(.on):not(.outline) { border-color: var(--text); background: var(--accent); border-radius: 50%; }
 .slot .plus { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: 2rem; line-height: 1; opacity: 0.45; }
@@ -143,6 +145,8 @@ body.world-garden .stage { background: radial-gradient(ellipse 95% 48% at 50% 11
 .tile .key { display: none; position: absolute; top: 4px; left: 6px; font-size: 0.7rem; opacity: 0.6; }
 @media (hover: hover) and (pointer: fine) { .tile .key { display: block; } }
 .ghost { position: fixed; width: 84px; height: 84px; object-fit: contain; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%) scale(1.15); filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.5)); opacity: 0.9; }
+.ghost.unknown { filter: brightness(0) drop-shadow(0 0 2px rgba(255, 255, 255, 0.55)); }
+span.ghost.unknown { filter: none; font-size: 2.4rem; font-weight: 900; line-height: 84px; text-align: center; color: #fff; text-shadow: 0 0 6px rgba(0, 0, 0, 0.9); }
 
 .toast {
     position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); max-width: 90vw; z-index: 60;

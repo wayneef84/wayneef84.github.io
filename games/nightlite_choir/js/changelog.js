@@ -12,7 +12,9 @@
         { version: '0.9.0', date: '2026-11-06', season: 2,
           notes: [
               'Season 2, First snow: 12 new snowy friends to mix and hatch. Every Season 1 friend stays.',
-              'Tap Wish fast for a bonus. Keep tapping and the bonus doubles every 2 seconds, up to 32 extra sparks a tap, with more stars.',
+              'Tap Wish fast for a bonus. Keep tapping and the bonus doubles every second, up to 32 extra sparks a tap, with more stars.',
+              'The friend buttons above the tray only change which friends you can pick. Your stage stays put, so friends from every world and your blends can sing on any stage. Change stages from the Doors.',
+              'Drag a friend on the stage to move them to an empty spot, or onto another friend to swap places. They keep singing in time. Undo moves them back.',
               'The Mixing pot empties after every mix, even when it does not match. A new Empty pot button clears it any time.',
               'The Discovery book shows 5 recipes at a time with page buttons, so the Collection is shorter to scroll.'
           ],

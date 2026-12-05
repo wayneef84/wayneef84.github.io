@@ -17,7 +17,7 @@
     else root.NightliteWish = factory();
 })(this, function () {
     'use strict';
-    var FAST_MS = 250, STEP_MS = 2000, BONUS_CAP = 32;
+    var FAST_MS = 250, STEP_MS = 1000, BONUS_CAP = 32;
     var MAX_LEVEL = 1 + Math.round(Math.log(BONUS_CAP) / Math.LN2);   // 6 levels: 1 2 4 8 16 32
 
     function newState() { return { last: null, chainStart: 0, level: 0 }; }
