@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated:** 2026-11-04
+**Last updated:** 2026-12-04
 
 F.O.N.G. Arcade (https://wayneef84.github.io) is a personal, non-commercial site. It is hosted on GitHub Pages and has no accounts, no ads, no tracking and no analytics.
 

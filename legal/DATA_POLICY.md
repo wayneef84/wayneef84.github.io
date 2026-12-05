@@ -1,6 +1,6 @@
 # Data Policy
 
-**Last updated:** 2026-11-04
+**Last updated:** 2026-12-04
 
 How data is handled on F.O.N.G. Arcade. The short version: everything stays in your browser unless you choose otherwise.
 
