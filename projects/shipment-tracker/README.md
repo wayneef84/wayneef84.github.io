@@ -47,7 +47,7 @@ Key-value storage for user preferences and API keys.
 *   **v1.0.0**: Initial release with IDB v4 schema.
 
 ## ⚖️ Legal & Compliance
-Shipments and carrier API keys are stored locally in IndexedDB. Tracking numbers are sent to the carrier through the Cloudflare Worker proxy only when you look up a shipment. Do not share your API keys. See the [Privacy Policy](../../legal/PRIVACY_POLICY.md) and [Data Policy](../../legal/DATA_POLICY.md).
+Shipments and carrier API keys are stored locally in IndexedDB. A DHL or FedEx lookup sends the tracking number and your API credentials directly to that carrier. Live UPS lookup is not available yet. Opening a carrier website link sends the tracking number to that carrier. Do not share your API keys. See the [Privacy Policy](../../legal/PRIVACY_POLICY.md) and [Data Policy](../../legal/DATA_POLICY.md).
 
 ## Future Plans
 *   **Cloud Sync**: Optional adapter to sync data to Firebase/Supabase.
