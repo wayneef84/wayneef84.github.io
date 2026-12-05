@@ -9,53 +9,135 @@
 <body>
 <script src="../../shared/card-nav.js"></script>
 <script>CardNav.mount();</script>
-    <header>
-        <a class="btn btn-secondary" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center;">&larr; Back</a>
-        <div class="header-title">13 CARD POKER</div>
-        <div>You: <span id="myBal">100</span></div>
+    <header class="top-bar">
+        <a class="btn btn-secondary btn-back" href="../index.html">&larr; Back</a>
+        <div class="header-center">
+            <div class="header-title">13 CARD POKER</div>
+            <div class="header-stakes" id="hdrStakes">Ante 1 &middot; 3 NPCs</div>
+        </div>
+        <div class="header-right">
+            <div class="hdr-bal-pill" aria-label="Your balance">
+                <span class="cstack" id="hdrStack" aria-hidden="true"></span>
+                <span class="hdr-you">You:</span>
+                <span id="myBal">100</span>
+            </div>
+            <button class="btn btn-icon" id="btnSettings" type="button" aria-expanded="false" aria-controls="settingsDrawer" aria-label="Game options">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+            </button>
+        </div>
     </header>
-    <main>
-        <section class="controls" aria-label="Game options">
+
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+    <section class="controls" id="settingsDrawer" aria-label="Game options" hidden>
+        <div class="drawer-head">
+            <span class="drawer-title">Table Options</span>
+            <button class="btn btn-secondary btn-sm" id="btnCloseSettings" type="button">Done</button>
+        </div>
+        <div class="controls-grid">
             <label>NPCs
                 <select id="selNpc"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
             </label>
             <label>Ante
                 <select id="selAnte"><option value="1">1</option><option value="2">2</option><option value="5">5</option></select>
             </label>
-            <label><input type="checkbox" id="chkSkip"> Skip animations</label>
+            <label class="chk-label"><input type="checkbox" id="chkSkip"> Skip animations</label>
             <button class="btn btn-danger" id="btnReset" type="button">Reset bankrolls</button>
-        </section>
+        </div>
+    </section>
+
+    <main class="table-felt">
+        <svg class="table-ornament" aria-hidden="true" viewBox="0 0 800 500" preserveAspectRatio="none">
+            <rect x="6" y="6" width="788" height="488" rx="22" ry="22" fill="none" stroke="rgba(253,224,71,0.16)" stroke-width="1.5" stroke-dasharray="6 4"></rect>
+        </svg>
+
         <div class="status-banner" id="banner" role="status">Pick your options, then tap Deal.</div>
-        <section class="opps n3" id="opps" aria-label="Opponents"></section>
-        <section class="detail" id="detail" hidden></section>
-        <div class="table-mid"><div class="deck" id="deck" aria-hidden="true"></div></div>
-        <section class="me" aria-label="Your hand">
+
+        <div class="opps-stage">
+            <section class="opps n3" id="opps" aria-label="Opponents"></section>
+            <section class="detail" id="detail" hidden aria-label="Opponent hand detail"></section>
+        </div>
+
+        <div class="table-mid">
+            <div class="deck-slot">
+                <div class="deck" id="deck" aria-hidden="true"></div>
+            </div>
+        </div>
+
+        <section class="me" id="meSec" aria-label="Your hand">
             <div class="me-head">
                 <div class="av" id="meAv"></div>
-                <div>
+                <div class="me-meta">
                     <div class="nm">You</div>
-                    <div><span class="coin"></span><span id="meBal">100</span> <span class="chg" id="meChg"></span></div>
+                    <div class="bal-line">
+                        <span class="cstack" id="meStack" aria-hidden="true"></span>
+                        <span class="coin" aria-hidden="true"></span>
+                        <span id="meBal">100</span>
+                        <span class="chg" id="meChg"></span>
+                    </div>
                 </div>
                 <span class="chip" id="meChip">waiting</span>
             </div>
             <div class="rows-grid" id="rows">
-                <div class="row-box" id="box-front"><div class="row-label">Front (3) <small id="ev-front">-</small></div><div class="row-cards" id="row-front"></div></div>
-                <div class="row-box" id="box-mid"><div class="row-label">Middle (5) <small id="ev-mid">-</small></div><div class="row-cards" id="row-mid"></div></div>
-                <div class="row-box" id="box-back"><div class="row-label">Back (5) <small id="ev-back">-</small></div><div class="row-cards" id="row-back"></div></div>
+                <div class="row-box" id="box-front">
+                    <div class="row-label">
+                        <span class="row-name">Front (3)</span>
+                        <small class="rank-pill" id="ev-front">-</small>
+                        <span class="foul-pill" id="foul-front" hidden>Order foul</span>
+                    </div>
+                    <div class="row-well">
+                        <div class="row-slots" aria-hidden="true">
+                            <span class="slot-outline"></span><span class="slot-outline"></span><span class="slot-outline"></span>
+                        </div>
+                        <div class="row-cards" id="row-front"></div>
+                    </div>
+                </div>
+                <div class="row-box" id="box-mid">
+                    <div class="row-label">
+                        <span class="row-name">Middle (5)</span>
+                        <small class="rank-pill" id="ev-mid">-</small>
+                        <span class="foul-pill" id="foul-mid" hidden>Order foul</span>
+                    </div>
+                    <div class="row-well">
+                        <div class="row-slots" aria-hidden="true">
+                            <span class="slot-outline"></span><span class="slot-outline"></span><span class="slot-outline"></span><span class="slot-outline"></span><span class="slot-outline"></span>
+                        </div>
+                        <div class="row-cards" id="row-mid"></div>
+                    </div>
+                </div>
+                <div class="row-box" id="box-back">
+                    <div class="row-label">
+                        <span class="row-name">Back (5)</span>
+                        <small class="rank-pill" id="ev-back">-</small>
+                        <span class="foul-pill" id="foul-back" hidden>Order foul</span>
+                    </div>
+                    <div class="row-well">
+                        <div class="row-slots" aria-hidden="true">
+                            <span class="slot-outline"></span><span class="slot-outline"></span><span class="slot-outline"></span><span class="slot-outline"></span><span class="slot-outline"></span>
+                        </div>
+                        <div class="row-cards" id="row-back"></div>
+                    </div>
+                </div>
             </div>
         </section>
+
         <section class="settle" id="settle" hidden aria-live="polite"></section>
     </main>
+
     <footer>
         <button class="btn btn-primary" id="btnDeal" type="button">Deal</button>
         <button class="btn btn-secondary" id="btnAuto" type="button" hidden>Auto-arrange</button>
         <button class="btn btn-primary" id="btnLock" type="button" hidden>Lock</button>
+        <button class="btn btn-secondary" id="btnSheetToggle" type="button" hidden>Results</button>
     </footer>
 
     <script src="../../../../js/prefs.js"></script>
     <script src="../../shared/card-assets.js"></script>
     <script src="../../shared/card-anim.js"></script>
     <script src="ffa.js"></script>
+    <script src="fx.js"></script>
     <script src="faces.js"></script>
     <script src="ffa-ui.js"></script>
 </body>
