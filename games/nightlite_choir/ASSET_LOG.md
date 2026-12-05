@@ -77,6 +77,33 @@
 | 2026-11-01 | Creature: Jubilume (set CLAUDE) | Name | Coined name. No hit (nearby Jubilee, a different word). Kept | 2026-11-01 |
 | 2026-11-01 | Art and sound: the 15 set CLAUDE blends | Image/Sound | Art specs for js/art.js and synth specs for js/synth.js in js/worlds/blends_claude.js, written by Claude, C pentatonic only. No image or sound files, no references | n/a |
 | 2026-11-01 | Art and sound: rare shimmer versions | Code | Rare friends are made at runtime by `rareSpec` in js/art.js (hue shift plus sparkles) and `rareSynth` in js/recipes.js (octave layer, extra harmonic). Generated from each blend's own spec, no new files | n/a |
+| 2026-11-02 | Creature: Pebblepuff (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. Nearby but different: Pebble plush in Dandy's World, Jellycat Pebble. | 2026-11-02 |
+| 2026-11-02 | Creature: Fernibell (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. No hits. | 2026-11-02 |
+| 2026-11-02 | Creature: Thimblepop (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. Nearby but different: Thimblestump Hollow vinyl toys, THIMBLEBEE plush mark. | 2026-11-02 |
+| 2026-11-02 | Creature: Moondrizzle (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. No hits. | 2026-11-02 |
+| 2026-11-02 | Creature: Wobblenook (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. No hits. | 2026-11-02 |
+| 2026-11-02 | Creature: Lanternip (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. No hits. | 2026-11-02 |
+| 2026-11-02 | Creature: Buttonbeam (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. No hits. | 2026-11-02 |
+| 2026-11-02 | Creature: Tumbleglow (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. Nearby but different: Playskool Tumble 'n Glow Froggio. | 2026-11-02 |
+| 2026-11-02 | Creature: Marbleroll (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. No hits. | 2026-11-02 |
+| 2026-11-02 | Creature: Cuddlecog (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. No hits. | 2026-11-02 |
+| 2026-11-02 | Creature: Wispberry (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. No hits. | 2026-11-02 |
+| 2026-11-02 | Creature: Starstitch (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. No hits. | 2026-11-02 |
+| 2026-11-02 | Creature: Cloudhopper (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. Nearby but different: several small indie games and a picture book use Cloudhopper. Generic compound, no major brand. Backup name if wanted: Cloudskip. | 2026-11-02 |
+| 2026-11-02 | Creature: Briarbop (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. No hits. | 2026-11-02 |
+| 2026-11-02 | Creature: Pipewhirl (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. No hits. | 2026-11-02 |
+| 2026-11-02 | Creature: Ticklebloom (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. No hits. | 2026-11-02 |
+| 2026-11-02 | Creature: Dreamlantern (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. No hits. | 2026-11-02 |
+| 2026-11-02 | Creature: Carouselle (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. Nearby but different: Carousel is a generic word, board game Mister Carousel. | 2026-11-02 |
+| 2026-11-02 | Creature: Meadowsong (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. No hits. | 2026-11-02 |
+| 2026-11-02 | Creature: Auroraloom (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. No hits. | 2026-11-02 |
+| 2026-11-02 | Creature: Lullaquilt (set MORE) | Name | Coined name, specs in js/worlds/blends_more.js. Name check: web search (1 query, 2026-11-02, run by a research helper): no conflict. Nearby but different: Lulla- bedtime plush lines (Lullabrites, LullaPets). Backup name if wanted: Lullaloom. | 2026-11-02 |
+| 2026-11-02 | Art and sound: the 21 set MORE blends | Image/Sound | Art specs and synth specs in js/worlds/blends_more.js, C pentatonic only. No files, no references | n/a |
+| 2026-11-02 | Tier table (js/worlds/tiers.js) | Data | Written by hand, 1 grey to 6 red | n/a |
+| 2026-11-04 | Spark icon (gold star on dark rounded badge) | Image | Inline SVG data URI in css/style.css (`.sico`), written by hand. Colors gold #ffd23f, badge #24173a. Contrast checked on every theme (gold ring or dark badge vs slot, panel and accent: lowest 3.5:1, Attic slot) | 2026-11-04 |
+| 2026-11-04 | Season badge "S1" | UI text | Plain text chip, no art | 2026-11-04 |
+| 2026-11-04 | Hatch reveal, flying star, dissolve, tap labels (Perfect, Great, Good, Nice) | Animation and text | CSS keyframes and strings written for this game. No sounds added: chimes are sine notes from `chime()` in app.js | 2026-11-04 |
+| 2026-11-04 | js/changelog.js release notes | Text | Written by hand from CHANGELOG.md | n/a |
 
 Add one row per creature, sound, image and the game title. Name check: search done, result, date.
 
@@ -90,3 +117,27 @@ Wayne asked for safer coined names. Each replacement got one web search (standar
 | Mallowhorn | Fluffhorn | The "Mallow-" prefix is crowded. Fluffhorn: no exact match (nearest was the Fluffie Stuffiez unicorn plush line, a different name). |
 
 Internal ids (`hedgey`, `tocklet`, `mallowhorn`) are unchanged so saved mixes keep working. Only display names changed.
+
+## Rarity look extras (2026-11-04, v0.8.0)
+v0.8.0 adds no new friend, name, sound or outside asset.
+Generated by our code in `js/art.js` (`FX_LEVELS`, `fxBack`, `fxFront`), no images and no outside sources. Per rarity level, stacking: 2 soft glow ring, 3 second dashed ring and sparkles, 4 gold halo, 5 ribbon bow, 6 orbiting stars and a full sparkle ring. Ring and bow colors are the six egg tier colors. Lock icon in the portrait is a small inline SVG drawn by hand in `js/app.js`. No new creature names, no new sounds.
+
+## Season 2, First snow (2026-11-06, v0.9.0)
+Each name got one web search (standard mode, not legal clearance) on 2026-11-06, run by Claude in the main session. Art and synth specs are in `js/worlds/blends_s2.js`, made by our generator, C pentatonic only. No files and no outside references.
+
+| Date | Asset | Type | Source and name check | Checked |
+|---|---|---|---|---|
+| 2026-11-06 | Creature: Snowpip (Season 2) | Name | Coined name. No game or character found; nearest hits were unrelated "Pip the Penguin" AI sims. No conflict. | 2026-11-06 |
+| 2026-11-06 | Creature: Mittenhop (Season 2) | Name | Coined name. No hits. No conflict. | 2026-11-06 |
+| 2026-11-06 | Creature: Cuppamoon (Season 2) | Name | Coined name. Replaced "Cocoamoon", which sounded too close to CoComelon. Cuppamoon: no exact hit (nearest were Cuphead and unrelated "Cuppy" characters). No conflict. | 2026-11-06 |
+| 2026-11-06 | Creature: Frostfern (Season 2) | Name | Coined name. No game or character found (nearest were generic Frost characters). No conflict. | 2026-11-06 |
+| 2026-11-06 | Creature: Sledbell (Season 2) | Name | Coined name. No hits other than the plain phrase "sleigh bell". No conflict. | 2026-11-06 |
+| 2026-11-06 | Creature: Driftwhirl (Season 2) | Name | Coined name. No hits. No conflict. | 2026-11-06 |
+| 2026-11-06 | Creature: Woolwhisk (Season 2) | Name | Coined name. No hits. No conflict. | 2026-11-06 |
+| 2026-11-06 | Creature: Hearthum (Season 2) | Name | Coined name. No hits (nearest were Hearthom, a Book of Mormon name, and the card game Hearthstone, both different). No conflict. | 2026-11-06 |
+| 2026-11-06 | Creature: Glazeglow (Season 2) | Name | Coined name. No hits (nearest was Cozy Glow, a different name). No conflict. | 2026-11-06 |
+| 2026-11-06 | Creature: Tinselthump (Season 2) | Name | Coined name. No hits. No conflict. | 2026-11-06 |
+| 2026-11-06 | Creature: Frostlantern (Season 2) | Name | Coined name. No game found (nearest: the Elden Ring enemy "Winter Lantern" and the game Frost & Kindness, both different). No conflict. | 2026-11-06 |
+| 2026-11-06 | Creature: Flurrytune (Season 2) | Name | Coined name. Replaced "Wintertwine", which is too close to the horror game "Wintertwined". Flurrytune: no hits (nearest was Flytunes, a radio app). No conflict. | 2026-11-06 |
+| 2026-11-06 | Art and sound: the 12 Season 2 blends | Image/Sound | Art and synth specs in js/worlds/blends_s2.js, generated by js/art.js and js/synth.js | n/a |
+| 2026-11-06 | Wish stars and +N label | Animation | Star is an inline SVG data URI in css/style.css written by hand, CSS keyframes. Chime notes come from `chime()` | n/a |

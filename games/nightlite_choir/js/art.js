@@ -5,6 +5,9 @@
  *        acc2, acc2Color, cheeks, patch, mark, ring}
  * Accessories added for the blends (milestone 3): ringband (a thin ring around the body, back half drawn behind).
  * Rare friends (v0.5.0): rareSpec(spec) hue shifts every color and sets spec.rare, which draws extra sparkles.
+ * Rarity looks (v0.8.0): make(spec, horror, level) draws the extras of rarity level 1 to 6 (see FX_LEVELS). They stack: 2 glow ring,
+ * 3 second ring and sparkles, 4 halo, 5 ribbon bow, 6 orbiting stars and a full sparkle ring. fxList() returns the same six rows as plain
+ * data (stored on each creature as `tierFx`) so a later animated stage can draw or animate them without the SVG.
  * Horror look = darker, desaturated body, hollow eyes with pale glow, flat mouth. Never red, never gory.
  */
 (function (w) {
@@ -289,10 +292,48 @@
         return '<path d="' + p + 'Z" fill="' + fill + '" stroke="#e0a85e" stroke-width="1.2" stroke-linejoin="round"/>';
     }
 
-    function make(spec, horror) {
+
+    // ---- rarity looks. Data first: one row per level, each row already includes everything below it (they stack).
+    var FX_COLORS = ['#b4bac4', '#7ed17a', '#6aa8ff', '#b07cff', '#ffc94a', '#ff5a5a'];     // same colors as the egg tiers in js/eggs.js
+    var FX_LEVELS = [
+        { ring: 0, sparkles: 0, halo: false, bow: false, orbit: 0 },
+        { ring: 1, sparkles: 0, halo: false, bow: false, orbit: 0 },
+        { ring: 2, sparkles: 3, halo: false, bow: false, orbit: 0 },
+        { ring: 2, sparkles: 4, halo: true, bow: false, orbit: 0 },
+        { ring: 2, sparkles: 5, halo: true, bow: true, orbit: 0 },
+        { ring: 2, sparkles: 8, halo: true, bow: true, orbit: 3 }
+    ];
+    function fxFor(level) {
+        var n = (level >= 1 && level <= 6 && level === Math.floor(level)) ? level : 1, src = FX_LEVELS[n - 1], o = { level: n, color: FX_COLORS[n - 1] }, k;
+        for (k in src) if (Object.prototype.hasOwnProperty.call(src, k)) o[k] = src[k];
+        return o;
+    }
+    function fxList() { var out = [], i; for (i = 1; i <= 6; i++) out.push(fxFor(i)); return out; }
+    var SPARK_AT = [[10, 22], [90, 40], [84, 100], [14, 92], [50, 0], [96, 70], [4, 54], [72, 6]];
+    function fxBack(fx, body) {
+        var s = '', cy = body.y + 8;
+        if (!fx || !fx.ring) return s;
+        s += '<ellipse cx="50" cy="' + cy + '" rx="54" ry="60" fill="' + fx.color + '" opacity="0.14"/>';
+        s += '<ellipse cx="50" cy="' + cy + '" rx="52" ry="58" fill="none" stroke="' + fx.color + '" stroke-width="3" opacity="0.75"/>';
+        if (fx.ring > 1) s += '<ellipse cx="50" cy="' + cy + '" rx="46" ry="52" fill="none" stroke="' + fx.color + '" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round" opacity="0.8"/>';
+        return s;
+    }
+    function fxFront(fx, body) {
+        var s = '', i, p, top = Math.max(6, body.top);
+        if (!fx) return s;
+        if (fx.halo) s += '<ellipse cx="50" cy="' + (top - 4) + '" rx="22" ry="5.5" fill="none" stroke="#ffe27a" stroke-width="3.5"/><ellipse cx="50" cy="' + (top - 4) + '" rx="22" ry="5.5" fill="none" stroke="#fff8d0" stroke-width="1" opacity="0.8"/>';
+        for (i = 0; i < fx.sparkles && i < SPARK_AT.length; i++) { p = SPARK_AT[i]; s += sparkle(p[0], p[1], i % 2 ? 4 : 5.5, i % 3 === 0 ? '#ffffff' : fx.color); }
+        if (fx.bow) s += '<g transform="translate(24 ' + (body.y + 30) + ')"><path d="M0 0 L-11 -7 L-11 7Z M0 0 L11 -7 L11 7Z" fill="' + fx.color + '" stroke="#fff6e6" stroke-width="1.4" stroke-linejoin="round"/><circle cx="0" cy="0" r="3.4" fill="#fff6e6"/></g>';
+        for (i = 0; i < fx.orbit; i++) { p = [[6, 34], [94, 48], [88, 112]][i % 3]; s += star(p[0], p[1], 6, '#ffe08a'); }
+        return s;
+    }
+
+    function make(spec, horror, level) {
+        var fx = (!horror && level) ? (typeof level === 'object' ? level : fxFor(level)) : null;
         var body = BODIES[spec.body] || BODIES.round;
         var col = horror ? mix(spec.color, '#2a2a40', 0.62) : spec.color;
         var s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 112 132">';
+        if (fx) s += fxBack(fx, body);
         if (spec.acc) s += accBack(spec.acc, spec.accColor, body, horror);
         if (spec.acc2) s += accBack(spec.acc2, spec.acc2Color, body, horror);
         s += body.d(col, spec);
@@ -305,10 +346,11 @@
         if (spec.acc && spec.acc !== 'wings') s += acc(spec.acc, spec.accColor, body, horror);
         if (spec.acc2 && spec.acc2 !== 'wings') s += acc(spec.acc2, spec.acc2Color, body, horror);
         if (spec.rare && !horror) s += sparkle(14, 16, 7, '#fff6c8') + sparkle(88, 30, 5, '#ffffff') + sparkle(80, 104, 6, '#fff6c8') + sparkle(20, 96, 4, '#ffffff') + sparkle(50, 4, 4, '#fff6c8');
+        if (fx) s += fxFront(fx, body);
         return s + '</svg>';
     }
 
     function dataUri(svg) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
 
-    w.NightliteArt = { make: make, dataUri: dataUri, rareSpec: rareSpec, shiftHue: shiftHue };
+    w.NightliteArt = { make: make, dataUri: dataUri, rareSpec: rareSpec, shiftHue: shiftHue, fxFor: fxFor, fxList: fxList, FX_COLORS: FX_COLORS };
 })(window);

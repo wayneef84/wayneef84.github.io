@@ -11,6 +11,10 @@
 - [x] Name checks for Mossweave, Halohum, Dewglint, Trotleaf, Tockmoon, Twirlwisp (ASSET_LOG.md)
 - [x] Settings overlay with per-game export and import (gear button)
 - [x] Grown-up gate, one-step undo and rollback for in-game import
+- [x] Bigger stage as a scene, per world (Garden 8, Attic 9, Observatory 10), tiles stay as selectors (v0.6.0)
+- [ ] Look at the scenes on a real phone (spacing, tap targets, name pills) and tune `js/layout.js`
+- [ ] Rarity tiers (done in v0.6.0), more creatures. Waiting on Wayne's answers.
+- [x] v0.6.0: easier sparks, cheaper eggs, hatch animation, repeat refund, Collection preview, pot empties after a mix
 - [x] Pot upgrade (v0.5.0): 2 to 5 ingredients, blends as ingredients, Match my stage, What can I make?, closeness hints, 15 new blends (set CLAUDE), rare friends
 - [ ] Merge the second blend set (global `NightliteBlendsExtra_AGY`) when it arrives: drop the file in `js/worlds/`, add one script tag, add its ASSET_LOG rows
 - [ ] Wayne to listen to the rare sounds and the new blends on a real phone speaker (Cozynub bass is very low)
@@ -20,4 +24,18 @@
 - [ ] Try Drive backup and autosave on a real iPhone (popup after first tap, quiet reconnect)
 - [ ] Wayne to confirm the blend names and the spark numbers (see DESIGN.md)
 - [ ] Milestone 4: polish, tests, docs, final catalog update
-- [ ] Possible later: pause button, more than 6 slots, spooky night mode
+- [x] v0.7.0: spark icon contrast, egg tap grades, reveal animations, seasons badge, Changelog dialog
+- [ ] Stage-animation phase: per-character sprite parts (creature field `parts`, reserved and null today)
+- [x] v0.8.0: rarity looks, per-creature ticket bag, portrait reel, checklist screen, drops simulation
+- [ ] Wayne to review the bag numbers (docs/RARITY_STRATEGIES.md) and say if 26 hatches per full set of looks feels right
+- [ ] Animated stage phase can reuse the `tierFx` rows on each creature
+- [ ] Retiring friends: not built. Only the Vault version is safe (see docs/RARITY_STRATEGIES.md)
+- [ ] Base friends have no rarity looks (they are not hatched). Decide whether they should
+- [ ] Wayne to listen to the tap and reveal chimes on a real phone, and check the star flight on iOS
+- [x] v0.9.0: Season 2 (12 snowy blends, Season 1 kept), fast-tap wish bonus, pot empties after every mix plus Empty pot, shorter Collection (paged book and My blends)
+- [x] Tray chips change the tray only, drag to move or swap stage friends, wish bonus doubles every second
+- [ ] Try the stage drag on a real phone (iOS touch)
+- [ ] Wayne to tune the wish boost numbers (js/wishes.js) and decide whether the 99 jar should grow
+- [ ] Wayne to listen to the Season 2 sounds on a real phone
+- [ ] Re-run scripts/nightlite-rarity-sim.js with 54 blends if the bag numbers are revisited
+- [ ] Possible later: pause button, free-form dragging of friends anywhere on the scene (spot to spot move and swap is built), spooky night mode
