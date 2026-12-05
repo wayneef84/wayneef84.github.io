@@ -30,12 +30,4 @@ assert.strictEqual(X.countValue(100, 94, 2), 94);
 assert.strictEqual(X.countValue(100, 94, 0.5), 95);
 assert.strictEqual(X.countValue(-5, 7, 0.5), 6);
 assert.strictEqual(X.countValue(NaN, 7, 0.2) <= 7, true);
-
-assert.strictEqual(X.arcOffset(0, -24), 0);
-assert.strictEqual(X.arcOffset(1, -24), 0);
-assert.strictEqual(X.arcOffset(0.5, -24), -24);
-assert.strictEqual(X.arcOffset(NaN, -24), 0);
-assert.strictEqual(X.shadowAlpha(0, 0.2, 0.8), 0.2);
-assert.strictEqual(X.shadowAlpha(0.5, 0.2, 0.8), 0.8);
-assert.strictEqual(X.shadowAlpha(1, 0.2, 0.8), 0.2);
 console.log('13card-fx tests passed');

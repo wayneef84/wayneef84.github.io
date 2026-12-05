@@ -1,5 +1,5 @@
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html, body { overflow-x: hidden; }
+html { overflow-x: hidden; }   /* not on body: that would stop the sticky footer */
 body {
     background: radial-gradient(ellipse at 50% 15%, #164e35 0%, #0d3624 55%, #071f14 100%);
     color: #f8fafc;
@@ -37,6 +37,8 @@ header.top-bar {
     z-index: 50;
 }
 .btn-back {
+    white-space: nowrap;
+    flex: 0 0 auto;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
@@ -51,6 +53,7 @@ header.top-bar {
     min-width: 0;
 }
 .header-title {
+    white-space: nowrap;
     font-weight: 900;
     color: #fde047;
     font-size: 0.92rem;
@@ -242,7 +245,8 @@ main.table-felt > *:not(.table-ornament) {
     color: #fef08a;
     font-weight: 700;
     font-size: 0.86rem;
-    min-height: 36px;
+    min-height: 52px;                 /* room for two lines, so longer messages do not shift the table */
+    line-height: 1.3;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -348,6 +352,7 @@ main.table-felt > *:not(.table-ornament) {
 }
 .seat .nm-line {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px;
     justify-content: center;
@@ -384,7 +389,8 @@ main.table-felt > *:not(.table-ornament) {
 .chg {
     font-size: 0.74rem;
     font-weight: 800;
-    min-height: 1.05em;
+    height: 1.3em;                    /* same height empty or filled */
+    line-height: 1.3em;
     display: inline-block;
 }
 .chg.pos { color: #4ade80; }
@@ -502,6 +508,8 @@ main.table-felt > *:not(.table-ornament) {
     border-radius: 5px;
 }
 .detail .tile.down { border-width: 2px; }
+
+main.table-felt > .opps-stage { z-index: 5; }   /* the detail tray drops over the deck and your hand */
 
 /* Table Middle / Deck */
 .table-mid {
@@ -740,6 +748,7 @@ main.table-felt > *:not(.table-ornament) {
     z-index: 9999;
     will-change: transform, opacity;
 }
+.fly-card-wrap > div, .fly-coin-wrap > div { animation-fill-mode: both; }
 .fly-card-shadow {
     position: absolute;
     inset: 0;
@@ -780,7 +789,7 @@ main.table-felt > *:not(.table-ornament) {
     position: fixed;
     left: 0;
     right: 0;
-    bottom: calc(60px + env(safe-area-inset-bottom));
+    bottom: calc(61px + env(safe-area-inset-bottom));
     max-width: 880px;
     width: calc(100% - 16px);
     margin: 0 auto;
@@ -801,6 +810,11 @@ main.table-felt > *:not(.table-ornament) {
     transform: translateY(0);
     opacity: 1;
 }
+.settle-points { margin-top: 6px; }
+.settle-points summary { min-height: 44px; line-height: 44px; cursor: pointer; font-weight: 700; color: #a7f3d0; }
+.settle h4 { font-size: 0.8rem; color: #a7f3d0; margin-bottom: 2px; }
+.settle ul { list-style: none; font-size: 0.8rem; line-height: 1.5; }
+.settle .note { font-size: 0.74rem; color: #cbd5e1; margin-top: 4px; }
 .settle-bar {
     display: flex;
     align-items: center;
@@ -909,6 +923,7 @@ footer {
     justify-content: center;
     gap: 10px;
     flex-wrap: wrap;
+    min-height: calc(61px + env(safe-area-inset-bottom));   /* keeps its height when no button shows */
     z-index: 48;
 }
 [hidden] { display: none !important; }
@@ -917,10 +932,33 @@ footer {
     .tile { width: 26px; height: 37px; font-size: 13px; line-height: 14px; }
     .seat .av { width: 60px; height: 60px; }
     .header-title { font-size: 1.08rem; }
+}
+@media (min-width: 900px) {
     .rows-grid {
         grid-template-columns: 3fr 5fr 5fr;
         align-items: stretch;
     }
+}
+@media (max-width: 699px) {
+    .seat .av { width: 42px; height: 42px; }
+    .table-mid { min-height: 44px; }
+    .deck-slot { padding: 2px 12px; }
+    .deck { width: 28px; height: 38px; }
+}
+@media (max-width: 420px) {
+    header.top-bar { padding: 4px 6px; gap: 5px; }
+    .btn-back { padding: 6px 8px; font-size: 0.78rem; }
+    .header-title { font-size: 0.8rem; letter-spacing: 0.02em; }
+    .hdr-you { display: none; }
+}
+@media (max-width: 340px) {
+    main.table-felt { padding-left: 4px; padding-right: 4px; }
+    .opps { gap: 4px; }
+    .seat { padding-left: 1px; padding-right: 1px; }
+    .seat .tile { width: 14px; height: 21px; font-size: 8px; line-height: 9px; }
+    .seat .mrow { gap: 1px; padding: 1px; }
+    .header-title { font-size: 0.7rem; }
+    .header-stakes { font-size: 0.62rem; }
 }
 @media (max-width: 380px) {
     .hc, .slot-outline { width: 50px; height: 70px; }
@@ -932,4 +970,9 @@ footer {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
     }
+}
+/* Arcade calm pref or Skip animations (body.calm is set by ffa-ui.js) */
+body.calm *, body.calm *::before, body.calm *::after {
+    animation: none !important;
+    transition: none !important;
 }

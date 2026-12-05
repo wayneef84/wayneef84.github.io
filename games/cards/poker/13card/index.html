@@ -73,7 +73,6 @@
                     <div class="nm">You</div>
                     <div class="bal-line">
                         <span class="cstack" id="meStack" aria-hidden="true"></span>
-                        <span class="coin" aria-hidden="true"></span>
                         <span id="meBal">100</span>
                         <span class="chg" id="meChg"></span>
                     </div>
@@ -122,15 +121,15 @@
                 </div>
             </div>
         </section>
-
-        <section class="settle" id="settle" hidden aria-live="polite"></section>
     </main>
+
+    <section class="settle" id="settle" hidden aria-live="polite" aria-label="Round results"></section>
 
     <footer>
         <button class="btn btn-primary" id="btnDeal" type="button">Deal</button>
         <button class="btn btn-secondary" id="btnAuto" type="button" hidden>Auto-arrange</button>
         <button class="btn btn-primary" id="btnLock" type="button" hidden>Lock</button>
-        <button class="btn btn-secondary" id="btnSheetToggle" type="button" hidden>Results</button>
+        <button class="btn btn-secondary" id="btnSheetToggle" type="button" aria-expanded="false" aria-controls="settle" hidden>Results</button>
     </footer>
 
     <script src="../../../../js/prefs.js"></script>
