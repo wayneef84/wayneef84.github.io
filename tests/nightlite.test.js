@@ -401,7 +401,7 @@ assert.strictEqual(ns.saveNewer, true, 'newer save noticed');
 assert.strictEqual(ns.saveApp, 'v1.5.0');
 nw.Nightlite.saveProgress();
 var back = JSON.parse(store['nightlite.save']);
-assert.strictEqual(back.app, 'v0.9.0', 'the save is stamped with this game version');
+assert.strictEqual(back.app, 'v1.5.0', 'a newer save keeps its newer version stamp');
 assert(back.blends.indexOf('futurebeast') >= 0 && back.found.indexOf('a+b') >= 0 && back.rares.indexOf('futurebeast_rare') >= 0, 'unknown entries from a newer game are kept');
 assert(back.rares.indexOf('Bad Id!') < 0, 'unsafe ids are not kept');
 store = { 'nightlite.save': JSON.stringify({ v: 5, sparks: 3, blends: ['futurebeast'] }) };
@@ -821,3 +821,73 @@ console.log('v0.8.0 checklist checks passed');
     s2.forEach(function (r) { assert.strictEqual(p.Nightlite.model.match(r.ing), r.id, 'mixable: ' + r.id); });
 })();
 console.log('v0.9.0 checks passed');
+
+// ---- a newer save survives load, save, load, save (entries, top-level fields, higher v)
+(function () {
+    function check(label) {
+        var b = JSON.parse(store['nightlite.save']);
+        assert.strictEqual(b.v, 9, label + ': higher v kept');
+        assert.strictEqual(b.app, 'v1.5.0', label + ': newer app kept');
+        assert(b.blends.indexOf('futurebeast') >= 0 && b.blends.indexOf('mossweave') >= 0, label + ': blends kept');
+        assert(b.found.indexOf('a+b') >= 0 && b.rares.indexOf('futurebeast_rare') >= 0, label + ': recipes and rares kept');
+        assert(b.eggs.indexOf('moonegg') >= 0, label + ': unknown egg kind kept');
+        same(b.rar.futurebeast, { l: [1, 2], b: [1, 2, 3, 4, 5, 6], m: 0 }, label + ': unknown look data kept');
+        same(b.garden, { seeds: [1, 2], name: 'x' }, label + ': unknown top-level object kept');
+        assert.strictEqual(b.stars, 0, label + ': unknown top-level zero kept');
+    }
+    store = { 'nightlite.save': JSON.stringify({ v: 9, app: 'v1.5.0', sparks: 3, blends: ['mossweave', 'futurebeast'], found: ['a+b'], rares: ['futurebeast_rare'], eggs: ['plain', 'moonegg'], rar: { futurebeast: { l: [1, 2], b: [1, 2, 3, 4, 5, 6], m: 0 } }, garden: { seeds: [1, 2], name: 'x' }, stars: 0 }) };
+    var a = loadWindow(seeded(51), true);
+    a.Nightlite.saveProgress(); check('first save');
+    var first = store['nightlite.save'];
+    var b = loadWindow(seeded(52), true);
+    assert.strictEqual(b.Nightlite.state.saveNewer, true, 'second load still knows the save is newer');
+    b.Nightlite.saveProgress(); check('second save');
+    assert.strictEqual(store['nightlite.save'], first, 'load and save again changes nothing');
+    // a higher v alone (no newer app) also counts as newer
+    store = { 'nightlite.save': JSON.stringify({ v: 8, blends: ['futurebeast'], extra: 1 }) };
+    loadWindow(seeded(53), true).Nightlite.saveProgress();
+    loadWindow(seeded(54), true).Nightlite.saveProgress();
+    var c = JSON.parse(store['nightlite.save']);
+    assert(c.v === 8 && c.extra === 1 && c.blends.indexOf('futurebeast') >= 0, 'higher v survives two rounds');
+    // a save that is not newer is stamped with this version and drops unknown fields
+    store = { 'nightlite.save': JSON.stringify({ v: 6, app: 'v0.7.0', extra: 1 }) };
+    loadWindow(seeded(55), true).Nightlite.saveProgress();
+    c = JSON.parse(store['nightlite.save']);
+    assert(c.v === 7 && c.app === 'v0.9.0' && !('extra' in c));
+    store = {};
+})();
+console.log('newer save round trip checks passed');
+
+// ---- each world's stage keeps its own tempo
+(function () {
+    store = {};
+    var a = loadWindow(seeded(61), true), A = a.Nightlite, st = A.state;
+    A.enterWorld('garden'); A.addChar(A.charById.mossle); assert.strictEqual(st.bpm, 90);
+    A.saveMix();
+    A.enterWorld('attic'); assert.strictEqual(st.bpm, 100, 'an empty stage starts at its world tempo');
+    A.addChar(A.charById.dozemoon); assert.strictEqual(st.bpm, 80, 'the first friend sets the tempo');
+    A.enterWorld('garden'); assert.strictEqual(st.bpm, 90, 'the garden gets its own tempo back');
+    A.enterWorld('attic'); assert.strictEqual(st.bpm, 80);
+    // Undo after a switch
+    A.enterWorld('garden'); A.addChar(A.charById.clopsy); A.undo(); assert.strictEqual(st.bpm, 90, 'undo keeps the garden tempo');
+    A.clearAll(); A.addChar(A.charById.clopsy); assert.strictEqual(st.bpm, 100); A.undo(); A.undo(); assert.strictEqual(st.bpm, 90, 'undo restores the tempo before Reset');
+    // Load from another world, then Undo: that world's own stage and tempo come back
+    A.enterWorld('garden'); A.clearAll(); A.addChar(A.charById.clopsy); A.saveMix();       // garden mix at 100
+    A.clearAll(); A.addChar(A.charById.dozemoon);                                          // garden now 80
+    A.enterWorld('attic'); A.loadMix();
+    assert.strictEqual(st.bpm, 100, 'loaded tempo');
+    A.undo(); assert.strictEqual(st.bpm, 80, 'undo after Load brings back the garden tempo');
+    A.enterWorld('attic'); assert.strictEqual(st.bpm, 80, 'attic tempo untouched');
+    A.enterWorld('garden'); assert.strictEqual(st.bpm, 80);
+    // an old saved mix with no tempo and no world still loads
+    store['nightlite.mix'] = JSON.stringify({ slots: ['dozemoon'] });
+    A.loadMix(); assert.strictEqual(st.bpm, 80); assert.strictEqual(st.slots[0], 'dozemoon');
+    // a shared link stage keeps its tempo across world switches
+    store = {};
+    var s = loadWindow(seeded(62), true, function (win) { win.location = { search: '?w=attic&mix=dozemoon', href: 'index.html' }; });
+    assert.strictEqual(s.Nightlite.state.bpm, 80, 'shared stage tempo');
+    s.Nightlite.enterWorld('garden'); assert.strictEqual(s.Nightlite.state.bpm, 90);
+    s.Nightlite.enterWorld('attic'); assert.strictEqual(s.Nightlite.state.bpm, 80, 'shared stage tempo restored');
+    store = {};
+})();
+console.log('per-world tempo checks passed');

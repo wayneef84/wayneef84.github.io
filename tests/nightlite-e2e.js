@@ -110,6 +110,39 @@ var SAVE = JSON.stringify({ v: 6, app: 'v0.7.0', sparks: 30, blends: ['mossweave
     assert.strictEqual(await page.evaluate(function () { return getComputedStyle(document.querySelector('#pfImg')).animationName; }), 'none', 'no spin animation with reduced motion');
     await page.close();
 
+    // ---- 5. an egg hatches while the portrait is open: the sound keeps playing and the portrait is redrawn
+    page = await newPage();
+    await openCollection(page);
+    await page.click('#eggGet');
+    await page.click('#ownedBox .ocard >> nth=0');
+    await page.click('#pfHear');
+    await page.focus('#pfHear');
+    await page.evaluate(function () {
+        window.stops = 0;
+        var stop = AudioScheduledSourceNode.prototype.stop;
+        AudioScheduledSourceNode.prototype.stop = function (t) { if (this.loop) window.stops++; return stop.apply(this, arguments); };
+        window.oldHear = document.getElementById('pfHear');
+        window.Nightlite.state.nest.left = 0; window.Nightlite.hatch();
+    });
+    assert.strictEqual(await page.evaluate(function () { return window.stops; }), 0, 'the preview is not stopped');
+    assert(await page.evaluate(function () { return document.getElementById('pfHear') !== window.oldHear; }), 'the portrait was redrawn');
+    assert.strictEqual(await page.evaluate(function () { return document.activeElement.id; }), 'pfHear', 'focus kept');
+    await page.keyboard.press('Escape');
+    assert.strictEqual(await page.evaluate(function () { return window.stops; }), 1, 'closing the portrait stops the preview');
+    assert(await page.evaluate(function () { return document.activeElement.className.indexOf('ocard') >= 0; }), 'focus returns to the new card');
+    await page.close();
+
+    // ---- 6. 360 px phone: nothing clipped in the title or chips, volume sliders 44 px tall
+    page = await newPage({ viewport: { width: 360, height: 740 } });
+    await page.click('#door-observatory');
+    assert.deepStrictEqual(await page.evaluate(function () {
+        return [].filter.call(document.querySelectorAll('#worldTitle, .chip .cn'), function (e) { return e.scrollWidth > e.clientWidth; }).map(function (e) { return e.textContent; });
+    }), [], 'no clipped names');
+    assert((await page.locator('#volRange').boundingBox()).height >= 44, 'volume slider touch height');
+    await page.click('#screenWorld .gearBtn');
+    assert((await page.locator('#cfgVol').boundingBox()).height >= 44, 'settings volume slider touch height');
+    await page.close();
+
     await browser.close();
     var bad = errors.filter(function (e) { return !/favicon|Failed to load resource/.test(e); });
     assert.strictEqual(bad.length, 0, 'console errors: ' + bad.join(' | '));

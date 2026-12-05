@@ -45,6 +45,7 @@
     if (w.NightliteChangelog) WHATS_NEW = w.NightliteChangelog.whatsNew();   // js/changelog.js is the full history (newest first); the list above is the fallback
     var SAVE_VERSION = 7;           // 7 adds rar: per-creature rarity levels and ticket bag. 6 adds luck, eggs found and the egg look in the nest (older saves load with none)          // 5 adds rares: [ids]. Older saves load as they are (rares start empty), see loadProgress
     var DATA_KEY = 'nightlite.save';
+    var DATA_FIELDS = ['v', 'app', 'sparks', 'blends', 'found', 'rares', 'luck', 'eggs', 'rar', 'nest'];   // top-level fields this version writes
     var SEEN_KEY = 'nightlite.seen';   // the game version whose What is new the child or parent has opened
     var RARE_KEY = 'nightlite.rare';   // '1' or '0': the Rare friends toggle (default on)
     var POT_SLOTS = 5;
@@ -55,10 +56,11 @@
     var RAR_STRATEGY = 'bag';
 
     var S = { world: null, slots: [], vol: 0.7, muted: false, screen: 'doors', bpm: 90,
-              sparks: 0, sparkHold: 0, luck: 0, eggsSeen: {}, owned: {}, rar: {}, keepRar: {}, found: {}, rares: {}, rareOn: true, nest: null, playSecs: 0, hatching: false, saveApp: null, saveNewer: false, keep: { blends: [], found: [], rares: [] },
+              sparks: 0, sparkHold: 0, luck: 0, eggsSeen: {}, owned: {}, rar: {}, keepRar: {}, found: {}, rares: {}, rareOn: true, nest: null, playSecs: 0, hatching: false, saveApp: null, saveNewer: false, saveV: SAVE_VERSION, keep: { blends: [], found: [], rares: [], eggs: [] }, keepTop: {},
               view: 'garden', checkOpen: {}, back: [], pot: [null, null, null, null, null], reveal: null, suggest: [], showSuggest: false, bookPage: 1, bookAt: 0, ownedAt: 0 };
     S.stages = { garden: [], attic: [], observatory: [] };     // one stage per world, kept while the page is open
     S.slots = S.stages.garden;                                 // alias of the active world's stage array (set in enterWorld)
+    S.tempos = {};                                             // world id -> tempo of that stage (S.bpm is the active one)
     var history = [];
     var ctx = null, mix = null, master = null;
     var voices = {};            // slot index -> { src, gain }
@@ -159,11 +161,20 @@
     var loadingSave = false;      // true while a save import is reloading the page, so old memory never overwrites it
     function saveProgress() {
         if (loadingSave) return;
-        // Entries this version does not know (from a newer game) are kept and written back, so loading a newer save here
-        // and playing does not erase them.
-        var data = { v: SAVE_VERSION, app: GAME_VERSION, sparks: S.sparks, blends: ownedList().concat(S.keep.blends), found: foundList().concat(S.keep.found), rares: raresList().concat(S.keep.rares),
-                     luck: Math.round(S.luck * 10) / 10, eggs: eggsSeenList(), rar: rarData(),
-                     nest: S.nest ? { left: Math.round(S.nest.left * 10) / 10, kind: S.nest.kind || 'plain', color: S.nest.color || 0, pattern: S.nest.pattern || 0 } : null };
+        // Entries and top-level fields this version does not know (from a newer game) are kept and written back, and the newer
+        // "app" and "v" stamps stay, so the next load still knows the save is newer. Loading and playing here erases nothing.
+        var data = {}, k;
+        for (k in S.keepTop) if (Object.prototype.hasOwnProperty.call(S.keepTop, k)) data[k] = S.keepTop[k];
+        data.v = S.saveV;
+        data.app = (S.saveNewer && S.saveApp) ? S.saveApp : GAME_VERSION;
+        data.sparks = S.sparks;
+        data.blends = ownedList().concat(S.keep.blends);
+        data.found = foundList().concat(S.keep.found);
+        data.rares = raresList().concat(S.keep.rares);
+        data.luck = Math.round(S.luck * 10) / 10;
+        data.eggs = eggsSeenList().concat(S.keep.eggs);
+        data.rar = rarData();
+        data.nest = S.nest ? { left: Math.round(S.nest.left * 10) / 10, kind: S.nest.kind || 'plain', color: S.nest.color || 0, pattern: S.nest.pattern || 0 } : null;
         store(DATA_KEY, JSON.stringify(data));
     }
     // Only for a save from a NEWER game version: ids and keys this game has no blend for are kept as plain text (safe characters only).
@@ -179,8 +190,11 @@
         n = parseInt(data.sparks, 10);
         S.sparks = (n >= 0) ? Math.min(SPARK_CAP, n) : 0;
         S.saveApp = (typeof data.app === 'string' && R.parseVersion(data.app)) ? data.app : null;
-        S.saveNewer = !!S.saveApp && R.compareVersions(S.saveApp, GAME_VERSION) > 0;
-        S.keep = { blends: [], found: [], rares: [] };
+        S.saveV = (typeof data.v === 'number' && data.v > SAVE_VERSION && data.v < 1e6) ? data.v : SAVE_VERSION;
+        S.saveNewer = S.saveV > SAVE_VERSION || (!!S.saveApp && R.compareVersions(S.saveApp, GAME_VERSION) > 0);
+        S.keep = { blends: [], found: [], rares: [], eggs: [] };
+        S.keepTop = {};
+        if (S.saveNewer) for (key in data) if (Object.prototype.hasOwnProperty.call(data, key) && key !== '__proto__' && DATA_FIELDS.indexOf(key) < 0) S.keepTop[key] = data[key];
         // A save file can be edited by hand: ids are looked up with hasOwnProperty (so "constructor" means nothing),
         // each list is capped, and a rare only counts when its blend is already owned.
         if (Array.isArray(data.blends)) {
@@ -222,7 +236,10 @@
         n = parseFloat(data.luck);
         S.luck = (n >= 0) ? Math.min(E.LUCK_CAP, n) : 0;
         if (Array.isArray(data.eggs)) {
-            for (i = 0; i < data.eggs.length && i < 12; i++) if (typeof data.eggs[i] === 'string' && E.isKind(data.eggs[i])) S.eggsSeen[data.eggs[i]] = true;
+            for (i = 0; i < data.eggs.length && i < SAVE_LIST_CAP; i++) {
+                if (typeof data.eggs[i] === 'string' && E.isKind(data.eggs[i])) S.eggsSeen[data.eggs[i]] = true;
+                else keepUnknown('eggs', data.eggs[i]);
+            }
         }
     }
 
@@ -650,6 +667,7 @@
     function snapshot() { return { v: SAVE_VERSION, world: S.world.id, bpm: S.bpm, slots: S.slots.slice(0, cap()) }; }
     function setBpm(b) {
         S.bpm = b;
+        S.tempos[worldId()] = b;
         d.documentElement.style.setProperty('--beat', (60 / b) + 's');
     }
     function pushHistory() {
@@ -966,7 +984,7 @@
         syncCfg();
     }
     function cfgVersionText() {
-        var t = 'Nightlite Choir+ ' + GAME_VERSION + '. The save on this device was made with ' + (S.saveApp || 'an older version') + '.';
+        var t = 'Nightlite Choir+ ' + GAME_VERSION + '. The save on this device was made with ' + (S.saveApp || (S.saveNewer ? 'a newer version' : 'an older version')) + '.';
         if (S.saveNewer) t += ' That is NEWER than this game. Everything is kept, but new things from it may not show up until the game is updated.';
         return t;
     }
@@ -1503,7 +1521,7 @@
         if (L.isWorld(world.id) && S.slots !== S.stages[world.id]) {
             stopAllVoices(); history = []; S.slots = S.stages[world.id]; changed = true;
         }
-        if (!firstFilled()) setBpm(world.bpm);      // a stage that already has creatures keeps its tempo
+        setBpm(firstFilled() && S.tempos[worldId()] ? S.tempos[worldId()] : world.bpm);      // a stage that already has creatures gets its own tempo back
         applyTheme(world.theme);
         buildGlow(world.glow ? world.glow.count : 12, world.glow ? world.glow.kind : '');
         $('worldTitle').textContent = world.short || world.label;
@@ -2135,6 +2153,7 @@
         updateSparkUI(); saveProgress();
         if (S.screen === 'collect') {
             renderCollect();
+            if (pfOpen) refreshPortrait();
             announce(!pick ? 'Twinkle. You have every blend, so the sparks come back.' : (refund ? charById[pick.id].name + ' again. ' + EGG_COST + ' sparks come back.' : (rare ? 'A shimmering ' : 'New friend! ') + charById[pick.id].name + ', ' + seasonText(charById[pick.id]) + '.'));
             if (S.sparkHold) playSparkReturn();
         }
@@ -2301,6 +2320,7 @@
     function ownedCard(ch, shown, rare) {
         var c = el('button', 'ocard t' + tierOfId(ch.id) + (rare ? ' rare' : '')), im = el('img'), lv = rare ? 0 : topLevel(ch.id);
         c.type = 'button';
+        c.setAttribute('data-id', shown.id);
         im.src = imgSrc(shown, lv); im.alt = ''; im.draggable = false;
         c.appendChild(im);
         c.appendChild(el('span', 'nm', ch.name));
@@ -2315,7 +2335,7 @@
     // the Checklist shows them as outlines. This keeps the Collection short with 54 blends.
     function renderOwned() {
         var box = $('ownedBox'), rbox = $('rareBox'), bl = blendList(), i, ch, n = 0, nr = 0, mine = [], pages, at, more, left;
-        stopPreview();
+        if (!pfOpen) stopPreview();       // the portrait's "Hear it" keeps playing when the Collection redraws behind it
         box.innerHTML = '';
         rbox.innerHTML = '';
         for (i = 0; i < bl.length; i++) {
@@ -2327,6 +2347,7 @@
             }
         }
         pages = Math.max(1, Math.ceil(mine.length / OWNED_PER));
+        if (pfOpen && !pf.rare && mine.indexOf(pf.ch) >= 0) S.ownedAt = Math.floor(mine.indexOf(pf.ch) / OWNED_PER);   // keep the open friend's card on screen
         at = Math.max(0, Math.min(pages - 1, S.ownedAt || 0)); S.ownedAt = at;
         more = $('ownedMore');
         if (box.previousSibling && box.previousSibling.className === 'bookpager') box.parentNode.removeChild(box.previousSibling);
@@ -2396,6 +2417,15 @@
         hear.setAttribute('aria-label', 'Hear ' + pf.ch.name);
         hear.onclick = function () { previewChar(pf.shown, null); };
         body.appendChild(hear);
+    }
+    // The Collection was redrawn behind the open portrait (an egg hatched): draw the portrait again, keep the focus,
+    // and point "focus goes back here" at the friend's new card.
+    function refreshPortrait() {
+        var had = d.activeElement && d.activeElement.id, card;
+        renderPortrait(false);
+        if (had && $(had)) $(had).focus();
+        card = d.querySelector('#screenCollect .ocard[data-id="' + pf.shown.id + '"]');
+        if (card) pfFrom = card;
     }
     function spinReel(dir) {
         if (!pfOpen || !pf || pf.rare) return;
@@ -2515,7 +2545,7 @@
                 var nb = $('cfgNewBox'); if (nb) nb.open = true;
             };
         }
-        if (S.saveNewer) toast('This save is from a newer version of the game (' + S.saveApp + '). It is kept safe.');
+        if (S.saveNewer) toast('This save is from a newer version of the game' + (S.saveApp ? ' (' + S.saveApp + ')' : '') + '. It is kept safe.');
 
         $('doorsBtn').onclick = leaveWorld;
         $('backBtn3').onclick = goBack;

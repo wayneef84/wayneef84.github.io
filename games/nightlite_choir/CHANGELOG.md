@@ -1,6 +1,10 @@
 # Nightlite Choir+: Changelog
 
 ## v0.9.0 - Season 2 "First snow", fast wishes, pot and Collection fixes (2026-11-06)
+- Fixed before release: a save from a newer game lost its unknown entries on the second load, because the first save stamped it with this version. The newer `app` and `v` stamps, unknown top-level fields and unknown egg kinds are now kept.
+- Fixed: tempo leaked between the world stages. Each stage now keeps its own, also through Undo, Load and shared links.
+- Fixed: an egg hatching while a portrait was open cut off "Hear it" and left the portrait out of date.
+- Phone fixes: favicon declared (no more /favicon.ico 404), volume sliders are 44 px tall, "Observatory" chip and long world names no longer clip on narrow screens.
 - Season 2: 12 new blends in `js/worlds/blends_s2.js` (`NightliteBlendsExtra_S2`, all `season: 2`): Snowpip, Mittenhop, Cuppamoon, Frostfern (two friends), Sledbell, Driftwhirl, Woolwhisk (three friends), Hearthum, Glazeglow (a blend plus friends), Tinselthump (several blends), Frostlantern (five, mostly blends), Flurrytune (five blends). Every Season 1 friend stays, none retired. Tiers added in `js/worlds/tiers.js` (now 16/13/10/7/5/3 across 54 blends). Name checks in ASSET_LOG.md (two renamed before shipping: Wintertwine to Flurrytune, Cocoamoon to Cuppamoon).
 - Fast wishes: `js/wishes.js` (`NightliteWish.tap(state, nowMs)`, UMD, tested). Every Wish still gives 6. A tap within 250 ms of the last one adds a bonus that starts at 1 and doubles every 2 seconds of fast tapping (1, 2, 4, 8, 16) up to a hard cap of 32. A slower tap starts over. More stars fly out of the Wish button the higher the bonus, with a floating +N and one rising chime note. Reduced motion: no stars. The jar cap of 99 still applies. Nothing about the boost is saved.
 - Mixing pot: it now empties after every mix, also when the friends do not match (the hint for that group is still shown). New Empty pot button under Mix clears the pot and the bowl at any time.

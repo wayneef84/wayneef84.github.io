@@ -6,7 +6,7 @@ Status: v0.8.0 (rarity looks with a per-friend ticket bag, portrait with a rarit
 
 ## Play
 Open `index.html` (works from file:// and GitHub Pages) or visit games/nightlite_choir/ on the site.
-- Pick a door. The tray has four chips (Garden, Attic, Observatory, Blends). Tap a chip to see that group's friends. All worlds share one stage, so friends from different worlds can sing together. The first friend placed sets the tempo.
+- Pick a door. The tray has four chips (Garden, Attic, Observatory, Blends). Tap a chip to see that group's friends. Each world has its own stage (Garden 8 spots, Attic 9, Observatory 10), and friends from any world can stand on any of them, so they can sing together. The first friend placed on a stage sets that stage's tempo, and each stage keeps its own while the page is open. A chip tap also switches to that world's stage.
 - Tap a creature to put it on the stage. Tap it again to send it home. You can also drag it to a spot.
 - Undo, Reset, Mute, Volume, Save and Load (one mix).
 - Keys: 1 to 6 place the friends shown in the tray, Z undo, R reset, M mute, S save, L load, Esc back.

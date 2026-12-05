@@ -33,7 +33,7 @@ button, a.btn, input { font-family: inherit; }
 .cfg-head h2, .cfg-sheet h3 { margin: 6px 0; }
 .cfg-row { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
 .cfg-row .vol { flex: 1; min-width: 140px; display: flex; align-items: center; gap: 6px; }
-.cfg-row .vol input { flex: 1; width: 100%; height: 36px; accent-color: var(--accent); }
+.cfg-row .vol input { flex: 1; width: 100%; height: 44px; accent-color: var(--accent); }
 .cfg-label { display: block; margin: 10px 0 4px; font-weight: 700; }
 .cfg-sheet input[type=file] { width: 100%; min-height: 52px; color: var(--text); }
 .cfg-sheet textarea { width: 100%; box-sizing: border-box; background: var(--slot); color: var(--text); border: 3px solid rgba(255, 255, 255, 0.3); border-radius: 12px; padding: 8px; font-family: monospace; font-size: 0.85rem; }
@@ -115,7 +115,7 @@ body.world-garden .stage { background: radial-gradient(ellipse 95% 48% at 50% 11
 .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
 .controls .btn { flex-direction: column; gap: 0; min-height: 58px; font-size: 0.8rem; padding: 0 10px; min-width: 56px; }
 .vol { display: flex; align-items: center; gap: 4px; flex: 1 1 130px; min-width: 120px; max-width: 220px; }
-.vol input { flex: 1; width: 100%; height: 36px; accent-color: var(--accent); }
+.vol input { flex: 1; width: 100%; height: 44px; accent-color: var(--accent); }
 
 /* tray: a world switcher (three chips), then the shown world's 4 creatures */
 .tray { margin-bottom: 10px; padding-bottom: 10px; }
@@ -278,20 +278,20 @@ body.world-observatory .stage .slot:not(.on):not(.outline) { border-color: rgba(
     .chip .cn { font-size: 0.72rem; }
     /* compact the bars so the tray fits on a phone screen without scrolling */
     .bar { margin: 5px 8px 0; padding: 4px 8px; border-radius: 14px; }
-    .top h1 { font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .top h1 { font-size: 1rem; min-width: 0; }      /* a long world name wraps on very narrow phones, never cut off */
     .top-gap { min-width: 0; }
     .top .btn, .sparkbar .btn, .controls .btn { min-height: 44px; min-width: 44px; padding: 0 8px; font-size: 0.7rem; }
     .controls { gap: 4px; }
     .controls .vol { flex: 1 1 90px; min-width: 90px; }
-    .vol input { height: 30px; }
     .stage-wrap { padding: 4px 8px; }
     .stage { width: min(100%, 44vh, 560px); }
     .tray { margin-bottom: 6px; padding-bottom: 6px; }
-    .chips { margin-bottom: 4px; }
-    .chip { min-height: 44px; }
+    .chips { gap: 4px; margin-bottom: 4px; }
+    .chip { flex: 1 1 auto; min-height: 44px; }     /* widths follow the label, so "Observatory" fits */
     .tile { min-height: 84px; }
     .tile img { height: 50px; }
 }
+@media (max-width: 340px) { .slot .nm { font-size: 0.58rem; padding: 0 3px; } }      /* long friend names on the stage */
 @media (prefers-reduced-motion: reduce) {
     .nest .egg.warm svg, .nest .egg.tapped svg, .burst i, .sparkpill.pulse, .fx .p, .fx.dust .beam, .fx .star, .fx .shoot, .stars-map .tw, .slot img, .slot.sing img, .stage.shake { animation: none; }
     .fx .shoot { display: none; }
