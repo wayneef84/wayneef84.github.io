@@ -4,11 +4,19 @@
  *   { version: '0.7.0', date: 'YYYY-MM-DD', season: 1, notes: ['plain sentences'], newCreatures: ['creature ids introduced in that release'] }
  * The dialog in js/app.js draws it (Settings and the door screen open it). A creature a child has not found yet shows as a dark
  * silhouette there, so the Changelog never spoils the Discovery book. Add a release at the TOP when the version changes, and keep
- * CHANGELOG.md and GAME_VERSION in js/app.js in step. Seasons: every creature has a `season` number (all current ones are 1).
+ * CHANGELOG.md and GAME_VERSION in js/app.js in step. Seasons: every creature has a `season` number (1 or 2 so far).
  */
 (function (w) {
     'use strict';
     var releases = [
+        { version: '0.9.0', date: '2026-11-06', season: 2,
+          notes: [
+              'Season 2, First snow: 12 new snowy friends to mix and hatch. Every Season 1 friend stays.',
+              'Tap Wish fast for a bonus. Keep tapping and the bonus doubles every 2 seconds, up to 32 extra sparks a tap, with more stars.',
+              'The Mixing pot empties after every mix, even when it does not match. A new Empty pot button clears it any time.',
+              'The Discovery book shows 5 recipes at a time with page buttons, so the Collection is shorter to scroll.'
+          ],
+          newCreatures: ['snowpip', 'mittenhop', 'cuppamoon', 'frostfern', 'sledbell', 'driftwhirl', 'woolwhisk', 'hearthum', 'glazeglow', 'tinselthump', 'frostlantern', 'flurrytune'] },
         { version: '0.8.0', date: '2026-11-04', season: 1,
           notes: [
               'Every friend can now have 6 looks (grey, green, blue, purple, gold, red). Each look adds something to the picture: a glow ring, sparkles, a halo, a ribbon bow, orbiting stars.',

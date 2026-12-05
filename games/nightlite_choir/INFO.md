@@ -3,9 +3,9 @@
 | Field | Value |
 |---|---|
 | Status | Milestone 3 plus pot upgrade |
-| Version | v0.8.0 |
+| Version | v0.9.0 |
 | Created | 2026-10-28 |
-| Last updated | 2026-11-04 |
+| Last updated | 2026-11-06 |
 | Dependencies | none (code forked from `games/sprunki_v2`, no imports). Shared: `../../js/cheer.js`, `../../js/gamesaves.js`, `../../js/gdrive-config.js`, `../../js/gdrive-backup.js`, `../../js/gdrive-auto.js` (optional Drive backup, loads Google only after a tap) |
 | Entry | `index.html` |
 | Storage keys | `nightlite.vol`, `nightlite.mix`, `nightlite.save` (v6, also holds rares and luck), `nightlite.rare` (Rare friends On/Off), `nightlite.undo` (not exported) |

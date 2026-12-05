@@ -104,6 +104,7 @@
                 <h2>My blends <span id="ownedCount" class="count"></span></h2>
                 <p class="hint">Tap a friend to see its portrait and hear it.</p>
                 <div id="ownedBox" class="owned"></div>
+                <p class="hint" id="ownedMore"></p>
             </section>
             <section class="card" id="rareCard" aria-label="Rare friends" hidden>
                 <h2>Rare friends &#9733; <span id="rareCount" class="count"></span></h2>
@@ -158,6 +159,7 @@
                 <span class="op" aria-hidden="true">=</span>
                 <div class="pslot bowl" id="potOut" aria-live="polite"><span class="q">?</span></div>
             </div>
+            <button class="btn wide" id="potResetBtn" type="button" aria-label="Empty the pot. Takes every friend out, nothing is lost."><span class="ico" aria-hidden="true">&#8634;</span><span class="lbl">Empty pot</span></button>
             <p id="potMsg" class="potmsg" role="status" aria-live="polite">Nothing is used up. Try 2 to 5 friends!</p>
             <div class="pot-tools">
                 <button class="btn bigtool" id="matchBtn" type="button"><span class="ico">&#127917;</span><span class="lbl">Match my stage</span></button>
@@ -261,12 +263,14 @@
     <script src="js/worlds/blends.js"></script>
     <script src="js/worlds/blends_claude.js"></script>
     <script src="js/worlds/blends_more.js"></script>
+    <script src="js/worlds/blends_s2.js"></script>
     <script src="js/worlds/tiers.js"></script>
     <script src="js/recipes.js"></script>
     <script src="js/changelog.js"></script>
     <script src="js/eggs.js"></script>
     <script src="js/drops.js"></script>
     <script src="js/checklist.js"></script>
+    <script src="js/wishes.js"></script>
     <script src="js/layout.js"></script>
     <script src="../../js/cheer.js"></script>
     <script src="../../js/gamesaves.js"></script>

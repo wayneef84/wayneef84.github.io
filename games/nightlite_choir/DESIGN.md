@@ -170,3 +170,28 @@ Tap a friend in the Collection to open its portrait. Under the picture is a smal
 
 ### Checklist (v0.8.0)
 A screen of its own, opened from a button on the Collection (which keeps just the "X of Y" total). At the top: "X of Y found". Then one row per season, newest first ("Season 1: A of B"). Tap a row to open it: found friends in color, friends not found yet as dim outlines with a "?" and the words "Not found yet". Seasons come from each friend's `season` number, so Season 2 appears on top by itself once it has friends. The 12 base friends count as found from the start.
+
+## Season 2, First snow (v0.9.0, 2026-11-06)
+12 new blends, all `season: 2`, in `js/worlds/blends_s2.js`. Season 1 friends stay (no retiring this wave). The Checklist shows a Season 2 row on top by itself.
+
+| Blend | Recipe | Tier | Role |
+|---|---|---|---|
+| Snowpip | Puddlet + Ringhum | 1 grey | flake tick (pop drum) |
+| Mittenhop | Skeinie + Clopsy | 1 grey | mitten pat (clap) |
+| Cuppamoon | Glimmow + Dozemoon | 1 grey | warm lullaby (low sine) |
+| Frostfern | Shrublet + Glintwand | 1 grey | icicle tinkle (high triangle) |
+| Sledbell | Clopsy + Cogwick + Glintwand | 2 green | sleigh shaker |
+| Driftwhirl | Twirltail + Puddlet + Mossle | 2 green | snow drift (noise) |
+| Woolwhisk | Fluffhorn + Skeinie + Ringhum | 2 green | woolly ooh (voice) |
+| Hearthum | Glowfluff + Cogwick + Dozemoon | 3 blue | fireside bass |
+| Glazeglow | Dewglint + Shrublet + Twirltail | 3 blue | ice arpeggio |
+| Tinselthump | Hushbush + Halohum + Tintrot | 4 purple | tinsel tom |
+| Frostlantern | Snowpip + Frostfern + Sledbell + Nodlight + Lanternip | 5 gold | frost pad |
+| Flurrytune | Woolwhisk + Glazeglow + Hearthum + Driftwhirl + Mittenhop | 6 red | snowfall music box |
+
+## Fast wishes (v0.9.0)
+Every Wish gives 6 as before. Tapping fast adds a bonus: a tap within 250 ms of the last one is fast, the bonus starts at 1 and doubles every 2 seconds of fast tapping without a break (1, 2, 4, 8, 16, 32), capped at 32. A slower tap starts over. More stars fly out at higher levels. Numbers are constants at the top of `js/wishes.js` (FAST_MS, STEP_MS, BONUS_CAP). The spark jar (99) is still the overall limit, so a few seconds of fast tapping fills it: lower the base or raise the jar if the boost should matter more.
+
+## Pot and Collection (v0.9.0)
+- The pot empties after every mix, match or not, and an Empty pot button clears it.
+- Discovery book: 5 recipes per page with Back and Next. My blends: owned friends only, 12 per page, plus a line with how many are left (the Checklist has the outlines).

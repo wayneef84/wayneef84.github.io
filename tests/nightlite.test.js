@@ -50,6 +50,7 @@ function loadWindow(randomFn, withApp, hook) {
     vm.runInContext(read('eggs.js'), ctx, { filename: 'eggs.js' });
     vm.runInContext(read('drops.js'), ctx, { filename: 'drops.js' });
     vm.runInContext(read('checklist.js'), ctx, { filename: 'checklist.js' });
+    vm.runInContext(read('wishes.js'), ctx, { filename: 'wishes.js' });
     vm.runInContext(read('layout.js'), ctx, { filename: 'layout.js' });
     if (hook) hook(win);
     if (withApp) vm.runInContext(read('app.js'), ctx, { filename: 'app.js' });
@@ -74,11 +75,11 @@ assert.strictEqual(model.recipes.length, blends.length);
 // ---- tiers (js/worlds/tiers.js): 1 grey .. 6 red, every blend has one
 var TI = win.NightliteTiers, tierCount = {}, tierIds = Object.keys(TI);
 var blendIds = blends.map(function (b) { return b.id; });
-assert.strictEqual(blendIds.length, 42, '42 blends: ' + blendIds.length);
+assert.strictEqual(blendIds.length, 54, '54 blends (42 Season 1, 12 Season 2): ' + blendIds.length);
 blendIds.forEach(function (bid) { assert(TI[bid] >= 1 && TI[bid] <= 6 && TI[bid] === Math.floor(TI[bid]), 'tier 1..6 for ' + bid); tierCount[TI[bid]] = (tierCount[TI[bid]] || 0) + 1; });
 tierIds.forEach(function (tid) { assert(blendIds.indexOf(tid) >= 0, 'tiers.js has an unknown id: ' + tid); });
 assert.strictEqual(tierIds.length, blendIds.length, 'one tier per blend');
-same([1, 2, 3, 4, 5, 6].map(function (t) { return tierCount[t]; }), [12, 10, 8, 6, 4, 2], 'tier counts');
+same([1, 2, 3, 4, 5, 6].map(function (t) { return tierCount[t]; }), [16, 13, 10, 7, 5, 3], 'tier counts');
 same(model.errors, [], 'build vet has zero errors');
 
 // extras come from any NightliteBlendsExtra_ global: add a fake one and merge it
@@ -145,9 +146,9 @@ assert(ids.indexOf('nodlight') >= 0, 'Nodlight is offered');
 assert(ids.indexOf('hushbush') < 0, 'needs hedgey, not on stage');
 sg.forEach(function (r) { r.ing.forEach(function (i2) { assert(stage.indexOf(i2) >= 0, 'all ingredients on stage'); }); });
 sg = model.suggest(['mossle', 'puddlet', 'glimmow', 'dozemoon'], [], none, none).map(function (r) { return r.id; });
-same(sg, ['lilybop', 'nodlight'], 'smaller recipes first');
+same(sg, ['lilybop', 'cuppamoon', 'nodlight'], 'smaller recipes first (Cuppamoon is Season 2)');
 sg = model.suggest(['mossle', 'puddlet', 'glimmow', 'dozemoon'], [], none, (function () { var f = {}; f['mossle+puddlet'] = true; return f; })()).map(function (r) { return r.id; });
-same(sg, ['nodlight', 'lilybop'], 'found recipes go last');
+same(sg, ['cuppamoon', 'nodlight', 'lilybop'], 'found recipes go last');
 same(model.suggest(['mossle'], [], none, none), [], 'one friend suggests nothing');
 sg = model.suggest([], ['glimmow'], none, none).map(function (r) { return r.id; });
 assert(sg.indexOf('glowfluff') >= 0 && sg.indexOf('nodlight') >= 0 && sg.indexOf('halohum') >= 0, 'picks: every recipe containing the pick');
@@ -345,7 +346,7 @@ assert.strictEqual(EG.addLuck(59, 16), 60, 'banked luck is capped');
 assert.strictEqual(EG.tierOf('x', {}), 1); assert.strictEqual(EG.tierOf('x', { x: 9 }), 1); assert.strictEqual(EG.tierOf('x', { x: 4 }), 4);
 var ids = Object.keys(win.NightliteTiers), tcount = [0, 0, 0, 0, 0, 0];
 ids.forEach(function (k) { tcount[win.NightliteTiers[k] - 1]++; });
-same(tcount, [12, 10, 8, 6, 4, 2]);
+same(tcount, [16, 13, 10, 7, 5, 3], 'tier counts with Season 2');
 // kinds are rolled by weight and every look is valid
 var kr = seeded(11), ks = {}, ei, lk;
 for (ei = 0; ei < 4000; ei++) { lk = EG.rollEgg(kr); ks[lk.kind] = (ks[lk.kind] || 0) + 1; assert(lk.color >= 0 && lk.color < EG.EGG_COLORS.length && lk.pattern >= 0 && lk.pattern < EG.EGG_PATTERNS); }
@@ -394,13 +395,13 @@ assert.strictEqual(R.compareVersions('v0.6.0', 'v0.6.0'), 0);
 assert.strictEqual(R.compareVersions('v0.5.9', 'v0.6.0'), -1);
 assert.strictEqual(R.compareVersions('v1.0.0', 'v0.9.9'), 1);
 assert.strictEqual(R.compareVersions('junk', 'v0.6.0'), 0, 'unreadable version is not newer');
-store = { 'nightlite.save': JSON.stringify({ v: 6, app: 'v0.9.0', sparks: 3, blends: ['mossweave', 'futurebeast'], found: ['mossle+skeinie', 'a+b'], rares: ['futurebeast_rare', 'Bad Id!'] }) };
+store = { 'nightlite.save': JSON.stringify({ v: 6, app: 'v1.5.0', sparks: 3, blends: ['mossweave', 'futurebeast'], found: ['mossle+skeinie', 'a+b'], rares: ['futurebeast_rare', 'Bad Id!'] }) };
 var nw = loadWindow(seeded(8), true), ns = nw.Nightlite.state;
 assert.strictEqual(ns.saveNewer, true, 'newer save noticed');
-assert.strictEqual(ns.saveApp, 'v0.9.0');
+assert.strictEqual(ns.saveApp, 'v1.5.0');
 nw.Nightlite.saveProgress();
 var back = JSON.parse(store['nightlite.save']);
-assert.strictEqual(back.app, 'v0.8.0', 'the save is stamped with this game version');
+assert.strictEqual(back.app, 'v0.9.0', 'the save is stamped with this game version');
 assert(back.blends.indexOf('futurebeast') >= 0 && back.found.indexOf('a+b') >= 0 && back.rares.indexOf('futurebeast_rare') >= 0, 'unknown entries from a newer game are kept');
 assert(back.rares.indexOf('Bad Id!') < 0, 'unsafe ids are not kept');
 store = { 'nightlite.save': JSON.stringify({ v: 5, sparks: 3, blends: ['futurebeast'] }) };
@@ -653,9 +654,13 @@ console.log('nightlite tests passed (' + checked + ' recipe orders, ' + model.re
     assert.ok(taps / 20000 > 3.7 && taps / 20000 < 4.5, 'average taps stays near the old 4 (' + (taps / 20000) + ')');
     // changelog: newest first, ids real, no repeats, Season 1 list covers every creature
     for (i = 1; i < CL.releases.length; i++) assert.ok(R.compareVersions('v' + CL.releases[i - 1].version, 'v' + CL.releases[i].version) > 0, 'newest first');
-    assert.strictEqual(CL.releases[0].version, '0.8.0');
+    assert.strictEqual(CL.releases[0].version, '0.9.0');
     CL.releases.forEach(function (r) { assert.strictEqual(typeof r.season, 'number'); assert.ok(r.notes.length > 0); r.newCreatures.forEach(function (id) { assert.ok(all[id], 'changelog id exists: ' + id); ok++; }); });
-    same(CL.seasonIds(1).slice().sort(), Object.keys(all).sort(), 'Season 1 list is every creature, once');
+    var s1 = Object.keys(all).filter(function (id) { return all[id].season === 1; }).sort(), s2 = Object.keys(all).filter(function (id) { return all[id].season === 2; }).sort();
+    same(CL.seasonIds(1).slice().sort(), s1, 'Season 1 list is every Season 1 creature, once');
+    same(CL.seasonIds(2).slice().sort(), s2, 'Season 2 list is every Season 2 creature, once');
+    assert.strictEqual(s1.length, 54, 'every Season 1 friend is kept'); assert.strictEqual(s2.length, 12, '12 Season 2 friends');
+    same(CL.seasons(), [1, 2], 'two seasons');
     console.log('v0.7.0 checks passed (' + ok + ' changelog ids)');
 })();
 
@@ -765,18 +770,54 @@ console.log('v0.8.0 drops and bag checks passed');
     same(c.seasons.map(function (s) { return s.found + '/' + s.total; }), ['2/2', '2/5'], 'a bad or missing season counts as Season 1');
     same(c.seasons[1].items.map(function (i) { return i.id + (i.have ? '+' : '-'); }), ['a+', 'b-', 'c-', 'f-', 'g+'], 'items keep their order');
     c = CK.checklist([], function () { return true; }); assert.strictEqual(c.total, 0); same(c.seasons, []);
-    // the real game: 54 creatures, all Season 1, base friends always found
+    // the real game: 66 creatures (54 Season 1, 12 Season 2), base friends always found
     store = {}; var ga = loadWindow(seeded(41), true), gs = ga.Nightlite.state, all = [], k;
     for (k in ga.Nightlite.charById) if (!ga.Nightlite.charById[k].rare) all.push(ga.Nightlite.charById[k]);
-    assert.strictEqual(all.length, 54);
+    assert.strictEqual(all.length, 66);
     c = ga.NightliteChecklist.checklist(all, function (ch) { return !ch.isBlend || gs.owned[ch.id]; });
-    assert.strictEqual(c.total, 54); assert.strictEqual(c.found, 12); assert.strictEqual(c.seasons.length, 1);
+    assert.strictEqual(c.total, 66); assert.strictEqual(c.found, 12); assert.strictEqual(c.seasons.length, 2);
+    same(c.seasons.map(function (s) { return s.season + ':' + s.total; }), ['2:12', '1:54'], 'Season 2 row on top');
     gs.owned.mossweave = true;
     c = ga.NightliteChecklist.checklist(all, function (ch) { return !ch.isBlend || gs.owned[ch.id]; });
     assert.strictEqual(c.found, 13);
-    // a creature given season 2 makes a new row on top
-    all[0].season = 2;
+    // a creature given season 3 makes a new row on top
+    all[0].season = 3;
     c = ga.NightliteChecklist.checklist(all, function () { return false; });
-    same(c.seasons.map(function (s) { return s.season + ':' + s.total; }), ['2:1', '1:53']);
+    same(c.seasons.map(function (s) { return s.season + ':' + s.total; }), ['3:1', '2:12', '1:53']);
 })();
 console.log('v0.8.0 checklist checks passed');
+
+// ---- v0.9.0: Season 2, fast wishes, the pot empties after every mix
+(function () {
+    var WM = require(DIR + 'wishes.js'), st = null, t, t0 = 1000, i, seen = [];
+    t = WM.tap(st, t0); assert.strictEqual(t.fast, false); assert.strictEqual(t.bonus, 0); assert.strictEqual(t.stars, 1); st = t.state;
+    t = WM.tap(st, t0 + 200); assert.strictEqual(t.fast, true); assert.strictEqual(t.bonus, 1, 'first fast tap gives +1'); st = t.state;
+    // tap every 200 ms for 14 s: the bonus doubles every 2 s and stops at 32
+    for (i = 2; i <= 70; i++) { t = WM.tap(st, t0 + i * 200); st = t.state; if (seen.indexOf(t.bonus) < 0) seen.push(t.bonus); }
+    same(seen, [1, 2, 4, 8, 16, 32], 'bonus steps 1 2 4 8 16 32');
+    assert.strictEqual(t.bonus, WM.BONUS_CAP, 'hard cap'); assert.strictEqual(t.stars, 7);
+    t = WM.tap(st, t0 + 70 * 200 + 251); assert.strictEqual(t.fast, false); assert.strictEqual(t.bonus, 0, 'a slow tap starts over');
+    t = WM.tap(t.state, t0 + 70 * 200 + 251 + 250); assert.strictEqual(t.bonus, 1, 'exactly 250 ms still counts as fast');
+    t = WM.tap({ last: 5000, chainStart: 0, level: 3 }, 4000); assert.strictEqual(t.fast, false, 'a clock going back is not fast');
+
+    // the game: Wish adds base + bonus, capped by the jar
+    store = {}; var g = loadWindow(seeded(9), true), gs = g.Nightlite.state;
+    gs.sparks = 0; g.Nightlite.wish(); assert.strictEqual(gs.sparks, 6, 'a normal wish is still +6');
+    gs.sparks = 95; g.Nightlite.wish(); assert.strictEqual(gs.sparks, 99, 'the jar cap still holds');
+
+    // the pot empties after a mix that does not match, and the Empty pot button clears it
+    store = {}; var p = loadWindow(seeded(3), true), pst = p.Nightlite.state;
+    p.Nightlite.potPick('mossle'); p.Nightlite.potPick('glimmow'); p.Nightlite.potPick('clopsy'); p.Nightlite.potPick('ringhum'); p.Nightlite.potPick('twirltail');
+    assert.ok(!p.Nightlite.model.match(['mossle', 'glimmow', 'clopsy', 'ringhum', 'twirltail']), 'test group is not a recipe');
+    p.Nightlite.mixPot();
+    same(pst.pot.filter(function (x) { return x; }), [], 'pot is empty after a failed mix');
+    p.Nightlite.potPick('mossle'); p.Nightlite.potPick('puddlet');
+    p.Nightlite.resetPot();
+    same(pst.pot.filter(function (x) { return x; }), [], 'Empty pot clears it');
+
+    // Season 2 recipes: every new blend is mixable from its listed ingredients
+    var s2 = p.Nightlite.model.recipes.filter(function (r) { return p.Nightlite.charById[r.id].season === 2; });
+    assert.strictEqual(s2.length, 12);
+    s2.forEach(function (r) { assert.strictEqual(p.Nightlite.model.match(r.ing), r.id, 'mixable: ' + r.id); });
+})();
+console.log('v0.9.0 checks passed');

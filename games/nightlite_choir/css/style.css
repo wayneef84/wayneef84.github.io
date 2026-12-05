@@ -525,3 +525,18 @@ button.ocard:focus-visible { outline: 4px solid var(--text); outline-offset: 2px
 .citem.cmissing { background: transparent; border: 3px dashed rgba(255, 255, 255, 0.4); }
 .citem.cmissing img { filter: brightness(0) drop-shadow(0 0 2px rgba(255, 255, 255, 0.7)); opacity: 0.35; }
 .citem .cq { position: absolute; top: 14px; left: 0; right: 0; font-size: 1.8rem; font-weight: 900; opacity: 0.8; }
+
+/* v0.9.0: fast wishes throw stars out of the Wish button (js/wishes.js), a floating +N */
+.wstar { position: fixed; z-index: 60; width: 16px; height: 16px; margin: -8px 0 0 -8px; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12,2 14.6,8.6 21.5,9.1 16.2,13.6 17.9,20.4 12,16.7 6.1,20.4 7.8,13.6 2.5,9.1 9.4,8.6' fill='%23ffd23f' stroke='%23fff3b0' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+    animation: wstar 0.7s ease-out forwards; }
+@keyframes wstar { 0% { transform: translate(0, 0) scale(0.4); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(90deg); opacity: 0; } }
+.wplus { position: fixed; z-index: 61; transform: translate(-50%, -100%); pointer-events: none; font-weight: 900; font-size: 1.1rem; color: #ffd23f;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); animation: wplus 0.8s ease-out forwards; }
+@keyframes wplus { 0% { opacity: 0; margin-top: 6px; } 20% { opacity: 1; } 100% { opacity: 0; margin-top: -26px; } }
+@media (prefers-reduced-motion: reduce) { .wstar, .wplus { display: none; } }
+
+/* v0.9.0: the Discovery book shows a few recipes at a time with page buttons, so the Collection stays short */
+.bookpager { display: flex; align-items: center; gap: 8px; }
+.bookpager .btn { flex: 0 0 auto; min-width: 56px; min-height: 48px; }
+.bookpager .pnum { flex: 1 1 auto; text-align: center; font-weight: 800; font-size: 0.9rem; }

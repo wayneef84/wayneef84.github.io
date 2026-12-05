@@ -28,8 +28,10 @@
     var EGG_COST = 3;              // an egg costs 3 sparks
     var HATCH_SECS = 12;           // an egg hatches in about 12 seconds of looking at the game
     // Each tap on the egg rolls a grade (Perfect, Great, Good, Nice) in js/eggs.js (TAP_GRADES). Every grade takes time off, none adds any.
+    var OWNED_PER = 12;            // My blends: cards shown per page (v0.9.0)
+    var BOOK_PER = 5;              // Discovery book: recipes shown per page (v0.9.0, keeps the Collection short)
     var HATCH_ANIM_MS = 1500;      // crack and pop before the reveal
-    var GAME_VERSION = 'v0.8.0';   // the game version, written into every save as "app" (keep in step with js/catalog.js and INFO.md)
+    var GAME_VERSION = 'v0.9.0';   // the game version, written into every save as "app" (keep in step with js/catalog.js and INFO.md)
     var WHATS_NEW = [
         { v: 'v0.6.0', date: '2026-11-02', items: ['Each world has its own bigger stage with friends arranged on a scene.', 'Sparks come faster and Wish on a star gives 6.', 'Eggs cost 3 sparks and hatch in about 12 seconds. Tap to warm them: sparkles and a rising note. Hatching is animated.',
             'Every friend now has a color tier: grey, green, blue, purple, gold and red. Eggs roll a tier first, so gold and red are special.',
@@ -54,7 +56,7 @@
 
     var S = { world: null, slots: [], vol: 0.7, muted: false, screen: 'doors', bpm: 90,
               sparks: 0, sparkHold: 0, luck: 0, eggsSeen: {}, owned: {}, rar: {}, keepRar: {}, found: {}, rares: {}, rareOn: true, nest: null, playSecs: 0, hatching: false, saveApp: null, saveNewer: false, keep: { blends: [], found: [], rares: [] },
-              view: 'garden', checkOpen: {}, back: [], pot: [null, null, null, null, null], reveal: null, suggest: [], showSuggest: false, bookPage: 1 };
+              view: 'garden', checkOpen: {}, back: [], pot: [null, null, null, null, null], reveal: null, suggest: [], showSuggest: false, bookPage: 1, bookAt: 0, ownedAt: 0 };
     S.stages = { garden: [], attic: [], observatory: [] };     // one stage per world, kept while the page is open
     S.slots = S.stages.garden;                                 // alias of the active world's stage array (set in enterWorld)
     var history = [];
@@ -243,12 +245,43 @@
             (function (p) { p.classList.remove('pulse'); void p.offsetWidth; p.classList.add('pulse'); })(pills[i]);
         }
     }
-    function wish() {
+    // Wish (v0.9.0): every tap gives WISH_GIVES. Fast taps (js/wishes.js) add a bonus that doubles every 2 seconds of fast
+    // tapping (1, 2, 4, 8, 16, capped at 32) and throw more stars. The jar cap still applies. The tap state is never saved.
+    var WISH_NOTES = [84, 86, 88, 91, 93, 96, 98];   // one note per boost level, rising, C pentatonic
+    var wishSt = null;
+    function wish(btn) {
         ensureCtx();
-        var got = addSparks(WISH_GIVES);
+        var WM = w.NightliteWish, t = WM ? WM.tap(wishSt, Date.now()) : { fast: false, level: 0, bonus: 0, stars: 1 }, got;
+        if (WM) wishSt = t.state;
+        got = addSparks(WISH_GIVES + t.bonus);
         pulseSparks();
-        if (got > 0) { toast('You wished on a star. +' + got + ' sparks!'); chime([84, 88, 91]); }
+        if (got > 0) {
+            wishStars(btn, t.stars, '+' + got);
+            if (t.fast) { toast('Fast wishes! +' + got + ' sparks' + (t.bonus >= (WM ? WM.BONUS_CAP : 32) ? ' (top speed!)' : '') + '. Jar: ' + S.sparks); chime([WISH_NOTES[Math.min(t.level, WISH_NOTES.length - 1)]]); }
+            else { toast('You wished on a star. +' + got + ' sparks!'); chime([84, 88, 91]); }
+        }
         else toast('Your spark jar is full. Time to make an egg or mix a pair!');
+    }
+    // Little stars that pop out of the Wish button (more when tapping fast) and a floating "+N". Skipped with reduced motion.
+    function wishStars(btn, n, label) {
+        if (!btn || !btn.getBoundingClientRect || reducedMotion()) return;
+        var r = btn.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, i, s, a, dist, tag;
+        for (i = 0; i < n; i++) {
+            s = el('i', 'wstar');
+            a = (-90 + (i - (n - 1) / 2) * (150 / Math.max(1, n))) * Math.PI / 180 + (Math.random() - 0.5) * 0.3;
+            dist = 40 + Math.random() * 30 + n * 4;
+            s.style.left = cx + 'px'; s.style.top = cy + 'px';
+            s.style.setProperty('--dx', Math.round(Math.cos(a) * dist) + 'px');
+            s.style.setProperty('--dy', Math.round(Math.sin(a) * dist) + 'px');
+            s.setAttribute('aria-hidden', 'true');
+            d.body.appendChild(s);
+            (function (x) { w.setTimeout(function () { if (x.parentNode) x.parentNode.removeChild(x); }, 750); })(s);
+        }
+        tag = el('span', 'wplus', label);
+        tag.setAttribute('aria-hidden', 'true');
+        tag.style.left = cx + 'px'; tag.style.top = (r.top - 4) + 'px';
+        d.body.appendChild(tag);
+        w.setTimeout(function () { if (tag.parentNode) tag.parentNode.removeChild(tag); }, 800);
     }
     // The active world's stage: its capacity, and swapping the stage array (S.slots always points at S.stages[world id])
     function worldId() { return S.world && L.isWorld(S.world.id) ? S.world.id : 'garden'; }
@@ -1551,8 +1584,8 @@
         showScreen(to);
         if (to === 'collect') renderCollect(); else if (to === 'check') renderCheck(); else renderPot();
     }
-    function doAct(act) {
-        if (act === 'wish') { wish(); if (S.screen === 'collect') renderNest(); }
+    function doAct(act, btn) {
+        if (act === 'wish') { wish(btn); if (S.screen === 'collect') renderNest(); }
         else if (act === 'collect') openScreen('collect');
         else if (act === 'pot') openScreen('pot');
         else if (act === 'check') openScreen('check');
@@ -1686,7 +1719,10 @@
             var o = $('potOut');
             o.classList.remove('nope'); void o.offsetWidth; o.classList.add('nope');
             h = model.hint(ids, S.owned, S.found);
-            potMsg('Not this time. Nothing was lost.' + (h ? ' ' + hintText(h) : ' Try another group!'));
+            setPot([]);             // v0.9.0: the pot empties after every mix, a match or not, so the next try starts clean
+            S.showSuggest = false;
+            renderPot();
+            potMsg('Not this time. Nothing was lost, the pot is empty again.' + (h ? ' Tip for those friends: ' + hintText(h) : ' Try another group!'));
             chime([76, 74]);
             return;
         }
@@ -1707,6 +1743,14 @@
         chime(rare ? [84, 88, 91, 96, 100, 103] : [84, 88, 91, 96]);
         potMsg((rare ? 'A shimmering RARE ' + blend.name + ' appeared! ' : '') +
                (isNew ? 'You made ' + blend.name + '! It joined your Collection.' : 'You made ' + blend.name + ' again. It is already in your Collection.') + ' The pot is empty for your next mix.');
+    }
+    // Empty pot button (v0.9.0): takes every friend out and clears the bowl. Friends are never used up, so nothing is lost.
+    function resetPot() {
+        setPot([]);
+        S.showSuggest = false;
+        potOut(null);
+        renderPot();
+        potMsg('The pot is empty. Pick 2 to 5 friends!');
     }
     function stageIds() {
         var ids = [], i;
@@ -2202,6 +2246,18 @@
         }
         return out;
     }
+    // Back / Page X of Y / Next row (v0.9.0), used by the Discovery book and My blends so the Collection stays short.
+    function pagerEl(at, pages, what, go) {
+        var pager = el('div', 'bookpager'), prev = el('button', 'btn', '\u2039'), next = el('button', 'btn', '\u203A'), pn = el('span', 'pnum', 'Page ' + (at + 1) + ' of ' + pages);
+        prev.type = next.type = 'button';
+        prev.setAttribute('aria-label', 'Previous ' + what); next.setAttribute('aria-label', 'Next ' + what);
+        prev.disabled = at === 0; next.disabled = at === pages - 1;
+        pn.setAttribute('aria-live', 'polite');
+        prev.onclick = function () { go(at - 1); };
+        next.onclick = function () { go(at + 1); };
+        pager.appendChild(prev); pager.appendChild(pn); pager.appendChild(next);
+        return pager;
+    }
     function renderBook() {
         var box = $('bookBox'), i, j, r, ch, found, row, list, tabs, page = S.bookPage, n = 0, p;
         box.innerHTML = '';
@@ -2210,17 +2266,21 @@
         tabs = el('div', 'booktabs');
         for (p = 1; p <= 2; p++) {
             (function (pg) {
-                var t = el('button', 'btn' + (page === pg ? ' primary' : ''), 'Page ' + pg);
+                var t = el('button', 'btn' + (page === pg ? ' primary' : ''), pg === 1 ? 'First friends' : 'With blends');
                 t.type = 'button';
                 t.setAttribute('aria-pressed', page === pg ? 'true' : 'false');
-                t.setAttribute('aria-label', pg === 1 ? 'Book page 1, recipes of the first friends' : 'Book page 2, recipes that use a blend');
-                t.onclick = function () { S.bookPage = pg; renderBook(); };
+                t.setAttribute('aria-label', pg === 1 ? 'Book tab 1, recipes of the first friends' : 'Book tab 2, recipes that use a blend');
+                t.onclick = function () { if (S.bookPage !== pg) { S.bookPage = pg; S.bookAt = 0; } renderBook(); };
                 tabs.appendChild(t);
             })(p);
         }
         box.appendChild(tabs);
         list = bookBlends(page);
-        for (i = 0; i < list.length; i++) {
+        // v0.9.0: a few recipes at a time with Back and Next, so the Collection page stays short (the pager sits on top so it never moves)
+        var pages = Math.max(1, Math.ceil(list.length / BOOK_PER)), at = Math.max(0, Math.min(pages - 1, S.bookAt || 0)), start, end;
+        S.bookAt = at; start = at * BOOK_PER; end = Math.min(list.length, start + BOOK_PER);
+        if (pages > 1) box.appendChild(pagerEl(at, pages, 'book page', function (to) { S.bookAt = to; renderBook(); }));
+        for (i = start; i < end; i++) {
             r = list[i];
             ch = blendById[r.id];
             found = !!S.found[r.key];
@@ -2251,27 +2311,29 @@
         c.onclick = function () { openPortrait(ch, shown, rare, c); };
         return c;
     }
+    // My blends (v0.9.0): only the friends you own, OWNED_PER at a time. Friends not found yet are counted in one line;
+    // the Checklist shows them as outlines. This keeps the Collection short with 54 blends.
     function renderOwned() {
-        var box = $('ownedBox'), rbox = $('rareBox'), bl = blendList(), i, ch, c, n = 0, nr = 0;
+        var box = $('ownedBox'), rbox = $('rareBox'), bl = blendList(), i, ch, n = 0, nr = 0, mine = [], pages, at, more, left;
         stopPreview();
         box.innerHTML = '';
         rbox.innerHTML = '';
         for (i = 0; i < bl.length; i++) {
             ch = bl[i];
-            if (S.owned[ch.id]) {
-                n++;
-                c = ownedCard(ch, ch, false);
-            } else {
-                c = el('div', 'ocard locked t' + tierOfId(ch.id));
-                c.appendChild(el('span', 'qm', '?'));
-                c.appendChild(el('span', 'nm', '?'));
-            }
-            box.appendChild(c);
+            if (S.owned[ch.id]) { n++; mine.push(ch); }
             if (S.rares[R.rareId(ch.id)]) {
                 nr++;
                 rbox.appendChild(ownedCard(ch, charById[R.rareId(ch.id)], true));
             }
         }
+        pages = Math.max(1, Math.ceil(mine.length / OWNED_PER));
+        at = Math.max(0, Math.min(pages - 1, S.ownedAt || 0)); S.ownedAt = at;
+        more = $('ownedMore');
+        if (box.previousSibling && box.previousSibling.className === 'bookpager') box.parentNode.removeChild(box.previousSibling);
+        if (pages > 1) box.parentNode.insertBefore(pagerEl(at, pages, 'page of my blends', function (to) { S.ownedAt = to; renderOwned(); }), box);
+        for (i = at * OWNED_PER; i < Math.min(mine.length, (at + 1) * OWNED_PER); i++) box.appendChild(ownedCard(mine[i], mine[i], false));
+        left = bl.length - n;
+        more.textContent = !n ? 'No blends yet. Mix friends in the pot or hatch an egg to find one. ' + left + ' to find.' : (left ? left + ' more to find. The Checklist shows who is still hiding.' : 'You found every blend!');
         $('ownedCount').textContent = n + ' of ' + bl.length;
         $('rareCount').textContent = nr + ' of ' + bl.length;
         $('rareCard').hidden = nr === 0;
@@ -2461,6 +2523,7 @@
         $('backBtn5').onclick = goBack;
         $('mixBtn').onclick = mixPot;
         $('matchBtn').onclick = matchStage;
+        $('potResetBtn').onclick = resetPot;
         $('canBtn').onclick = showSuggestions;
         $('rareBtn').onclick = toggleRare;
         var ps;
@@ -2478,7 +2541,7 @@
         for (ai = 0; ai < acts.length; ai++) {
             (function (b) {
                 var act = b.getAttribute('data-act');
-                b.onclick = function () { doAct(act); };
+                b.onclick = function () { doAct(act, b); };
             })(acts[ai]);
         }
         var lastTick = Date.now();
@@ -2498,7 +2561,7 @@
         loadSharedMix();
 
         // Test/debug hook (not used by the UI).
-        w.Nightlite = { state: S, hatch: hatch, saveProgress: saveProgress, loadProgress: loadProgress, worlds: worlds, addChar: addChar, ensureCtx: ensureCtx, voices: voices, enterWorld: enterWorld, tick: tick, charById: charById, model: model, potPick: potPick, mixPot: mixPot, shareUrl: shareUrl, renderStage: renderStage, loadMix: loadMix, saveMix: saveMix, removeAt: removeAt, undo: undo, clearAll: clearAll, openChangelog: openChangelog, closeChangelog: closeChangelog, openPortrait: openPortrait, closePortrait: closePortrait, spinReel: spinReel, reducedMotion: reducedMotion, warmEgg: warmEgg, getEgg: getEgg };
+        w.Nightlite = { state: S, hatch: hatch, saveProgress: saveProgress, loadProgress: loadProgress, worlds: worlds, addChar: addChar, ensureCtx: ensureCtx, voices: voices, enterWorld: enterWorld, tick: tick, charById: charById, model: model, potPick: potPick, mixPot: mixPot, resetPot: resetPot, wish: wish, shareUrl: shareUrl, renderStage: renderStage, loadMix: loadMix, saveMix: saveMix, removeAt: removeAt, undo: undo, clearAll: clearAll, openChangelog: openChangelog, closeChangelog: closeChangelog, openPortrait: openPortrait, closePortrait: closePortrait, spinReel: spinReel, reducedMotion: reducedMotion, warmEgg: warmEgg, getEgg: getEgg };
     }
 
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();

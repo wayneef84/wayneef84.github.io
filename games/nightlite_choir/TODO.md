@@ -32,4 +32,8 @@
 - [ ] Retiring friends: not built. Only the Vault version is safe (see docs/RARITY_STRATEGIES.md)
 - [ ] Base friends have no rarity looks (they are not hatched). Decide whether they should
 - [ ] Wayne to listen to the tap and reveal chimes on a real phone, and check the star flight on iOS
+- [x] v0.9.0: Season 2 (12 snowy blends, Season 1 kept), fast-tap wish bonus, pot empties after every mix plus Empty pot, shorter Collection (paged book and My blends)
+- [ ] Wayne to tune the wish boost numbers (js/wishes.js) and decide whether the 99 jar should grow
+- [ ] Wayne to listen to the Season 2 sounds on a real phone
+- [ ] Re-run scripts/nightlite-rarity-sim.js with 54 blends if the bag numbers are revisited
 - [ ] Possible later: pause button, free-form dragging of friends on the scene, spooky night mode
