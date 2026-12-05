@@ -693,7 +693,7 @@ var FONG_CATALOG = [
         funTitle: '13 Card',
         description: 'Chinese Poker free-for-all: you plus 1 to 3 NPCs, 3-5-5 rows, coin stakes that carry over and a who-owes-whom settlement.',
         funDescription: 'Set three rows, beat up to three NPC pals and settle up the coins!',
-        version: 'v2.0.0',
+        version: 'v2.1.0',
         href: './games/cards/poker/13card/index.html',
         parent: 'poker-hall',
         hub: 'home',

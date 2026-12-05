@@ -1,5 +1,17 @@
 # 13 Card Poker - Changelog
 
+## v2.1.0 - 2026-12-04
+Visual polish. Rules, scoring and the save format are unchanged.
+- Felt table look. Larger opponent seats with personality tags and coin stacks that follow each balance.
+- Recessed card slots, hand-name pills and an "Order foul" pill on the row that is too weak.
+- Options moved to a drawer behind the gear button. The header shows the ante and NPC count.
+- Opponent hand detail drops over the table and results slide up as a sheet (Close, Results and Escape), so the table no longer shifts. Status banner and footer keep their height.
+- Results show a card per player and a payment pill per transfer. Points by pair sit in an expandable list. Screen readers get plain text lists.
+- Cards and coins fly in an arc with a shadow, balances count up, swapped cards pulse.
+- Calm, reduce motion and Skip animations also turn off the new CSS transitions.
+- Fixed: your row colors from the last round no longer carry into the next deal. The footer now sticks to the bottom of the screen.
+- New `fx.js` pure helpers with `tests/13card-fx.test.js`.
+
 ## v2.0.1 - 2026-11-01
 - Keyboard and screen readers: focus stays on the moved card after a tap or swap, selected cards have aria-pressed and "selected" in the label, the status banner only changes when its text changes.
 - Cautious NPC now minimizes the category gap between rows.
