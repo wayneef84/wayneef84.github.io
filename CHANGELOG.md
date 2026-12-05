@@ -3,6 +3,9 @@
 Site-wide release notes: one short entry per release-worthy change. Details live in each game's own `CHANGELOG.md`.
 
 ## [Unreleased]
+### Added
+- **Tower Defense v1.0.0** (`games/tower_defense/`): gentle 10 round tower defense with Buddy Links, magic abilities, player levels, swappable themes and helper skins, collectible pieces that unlock new visitors, endless mode, and a save registered in game saves (`fong.towerdefense.save`). Test: `node tests/tower-defense.test.js`.
+
 ### Changed
 - **Legal accuracy:** Shipment Tracker wording now says DHL and FedEx lookups go directly to the carrier, and live UPS lookup is not available yet.
 - **Workflow:** "commit" now means push, PR into `dev`, merge once the check passes, clean up. Claude and AGY merge their own PRs. Shared code needs a second reviewer. The PR check now also runs every `tests/*.test.js`.

@@ -6,7 +6,7 @@
 
 ## PRODUCTION TIER - Stable & Playable
 
-**Count:** 24 games | **Quality:** 75-95% complete | **Status:** Ready for public play
+**Count:** 25 games | **Quality:** 75-95% complete | **Status:** Ready for public play
 
 | Game Name | Path | Category | Status | Completeness | Mobile Ready | Last Updated | Notes |
 |-----------|------|----------|--------|--------------|--------------|--------------|-------|
@@ -34,6 +34,7 @@
 | Board Games | `/games/board/` | Arcade | Production | 75% | ✅ Yes | 2026-02-10 | Board Games Arcade collection (Chess, Checkers) |
 | Animal Stack | `/games/animal_stack/` | Arcade | Production | 75% | ✅ Yes | 2026-02-10 | Stacking gameplay, mobile touch controls |
 | XTC Ball | `/games/xtc_ball/` | Puzzle | Production | 75% | ✅ Yes | 2026-02-10 | Magic 8-ball inspired, DOM/SVG rendering, synthesized sound |
+| Tower Defense | `/games/tower_defense/` | Arcade | Production | 80% | ✅ Yes | 2026-12-04 | v1.0.0: 10 gentle rounds plus endless, 3 helper types (3 levels), Buddy Links, magic abilities, player levels and perks, 2 themes plus swappable skins, pieces unlock 3 visitor sets, saves in game saves. No sound yet |
 
 ---
 

@@ -4,9 +4,9 @@ Generated from `js/catalog.js` by `scripts/gen-id-reference.mjs`. Do not edit by
 
 Use these ids in a theme file (`groups[].items`, `pinned`, `hidden`, `labels`). See [CUSTOMIZE.md](CUSTOMIZE.md).
 
-Catalog entries: 74.
+Catalog entries: 75.
 
-## Games (40)
+## Games (41)
 
 | id | title | group |
 |---|---|---|
@@ -27,6 +27,7 @@ Catalog entries: 74.
 | `sprunki` | Sprunki Mixer | games |
 | `sprunki-v2` | S4K Mixer v2 | games |
 | `nightlite-choir` | Nightlite Choir+ | games |
+| `tower-defense` | Tower Defense | games |
 | `memory-match` | Memory Match | games |
 | `j-quiz` | J: Speed Quiz | games |
 | `flash-classics` | Flash Classics | games |

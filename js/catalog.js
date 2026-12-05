@@ -286,6 +286,21 @@ var FONG_CATALOG = [
         theme: 'both'
     },
     {
+        id: 'tower-defense',
+        category: 'arcade',
+        icon: '🍪',
+        title: 'Tower Defense',
+        funTitle: 'TOWER DEFENSE 🍪',
+        description: 'A gentle tower defense for young players. Place helpers to keep hungry visitors away from the jar over 10 rounds and beyond. Team up helpers, cast magic, level up your player, swap skins and collect pieces that unlock new visitors.',
+        funDescription: 'Guard the cookie jar! Pick your helpers and collect pieces to meet new visitors.',
+        version: 'v1.0.0',
+        href: './games/tower_defense/index.html',
+        hub: 'arcade',
+        featured: false,
+        isNew: true,
+        theme: 'both'
+    },
+    {
         id: 'memory-match',
         category: 'puzzle',
         icon: '🃏',
