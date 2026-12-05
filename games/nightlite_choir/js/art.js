@@ -247,6 +247,15 @@
     function accBack(kind, color, body, horror) {
         var t = body.top, c = dim(color || '#ff77aa', horror), s = '', i, y, dark;
         switch (kind) {
+            case 'scarfarms':
+                // two long knitted arms that droop at the sides, each ending in a soft mitten
+                for (i = 0; i < 2; i++) {
+                    var path = 'M' + (i ? 74 : 26) + ' 74 Q' + (i ? 100 : 0) + ' 60 ' + (i ? 97 : 3) + ' 86';
+                    s += '<path d="' + path + '" stroke="' + c + '" stroke-width="9" fill="none" stroke-linecap="round"/>' +
+                        '<path d="' + path + '" stroke="#fff6e6" stroke-width="9" fill="none" stroke-dasharray="2 8" opacity="0.7"/>' +
+                        '<ellipse cx="' + (i ? 97 : 3) + '" cy="89" rx="7.5" ry="8.5" fill="' + c + '"/>';
+                }
+                return s;
             case 'wings':
                 return acc('wings', color, body, horror);
             case 'braids':

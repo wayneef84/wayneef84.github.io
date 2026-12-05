@@ -1,5 +1,11 @@
 # Nightlite Choir+: Changelog
 
+## v0.10.0 - Neighbor hellos and a shy friend (2026-12-05)
+- Neighbor hellos: two singing friends who stand side by side lean in with a little heart, on the beat. One hello at a time, about every 5 seconds, and a new arrival is greeted first. Off with reduced motion. Pairs are in `js/layout.js`.
+- Shy friend: Peekaloom peeks from the top right corner of every stage, creeps closer as friends arrive and joins once 3 friends are on stage for 2 seconds. It stays for good. No chance, timer or cost. Not a blend: no recipe, egg or rarity. It shows in every tray after joining and in the Checklist.
+- Save v8: `pals: [ids]`. Older saves load as they are.
+- New files: `js/friends.js` (logic, tested), `js/worlds/pals.js` (data). New art accessory `scarfarms`.
+
 ## v0.9.0 - Season 2 "First snow", fast wishes, pot and Collection fixes (2026-11-06)
 - Fixed before release: a save from a newer game lost its unknown entries on the second load, because the first save stamped it with this version. The newer `app` and `v` stamps, unknown top-level fields and unknown egg kinds are now kept.
 - Fixed: tempo leaked between the world stages. Each stage now keeps its own, also through Undo, Load and shared links.

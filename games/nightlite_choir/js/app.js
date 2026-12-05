@@ -31,7 +31,7 @@
     var OWNED_PER = 12;            // My blends: cards shown per page (v0.9.0)
     var BOOK_PER = 5;              // Discovery book: recipes shown per page (v0.9.0, keeps the Collection short)
     var HATCH_ANIM_MS = 1500;      // crack and pop before the reveal
-    var GAME_VERSION = 'v0.9.0';   // the game version, written into every save as "app" (keep in step with js/catalog.js and INFO.md)
+    var GAME_VERSION = 'v0.10.0';   // the game version, written into every save as "app" (keep in step with js/catalog.js and INFO.md)
     var WHATS_NEW = [
         { v: 'v0.6.0', date: '2026-11-02', items: ['Each world has its own bigger stage with friends arranged on a scene.', 'Sparks come faster and Wish on a star gives 6.', 'Eggs cost 3 sparks and hatch in about 12 seconds. Tap to warm them: sparkles and a rising note. Hatching is animated.',
             'Every friend now has a color tier: grey, green, blue, purple, gold and red. Eggs roll a tier first, so gold and red are special.',
@@ -43,9 +43,9 @@
         { v: 'v0.5.0', date: '2026-11-01', items: ['Mixing pot takes 2 to 5 friends, with Match my stage and What can I make?', '21 blends and shimmering rare friends.'] }
     ];
     if (w.NightliteChangelog) WHATS_NEW = w.NightliteChangelog.whatsNew();   // js/changelog.js is the full history (newest first); the list above is the fallback
-    var SAVE_VERSION = 7;           // 7 adds rar: per-creature rarity levels and ticket bag. 6 adds luck, eggs found and the egg look in the nest (older saves load with none)          // 5 adds rares: [ids]. Older saves load as they are (rares start empty), see loadProgress
+    var SAVE_VERSION = 8;           // 8 adds pals: [ids] of shy friends who joined. 7 adds rar: per-creature rarity levels and ticket bag. 6 adds luck, eggs found and the egg look in the nest (older saves load with none)          // 5 adds rares: [ids]. Older saves load as they are (rares start empty), see loadProgress
     var DATA_KEY = 'nightlite.save';
-    var DATA_FIELDS = ['v', 'app', 'sparks', 'blends', 'found', 'rares', 'luck', 'eggs', 'rar', 'nest'];   // top-level fields this version writes
+    var DATA_FIELDS = ['v', 'app', 'sparks', 'blends', 'found', 'rares', 'luck', 'eggs', 'rar', 'nest', 'pals'];   // top-level fields this version writes
     var SEEN_KEY = 'nightlite.seen';   // the game version whose What is new the child or parent has opened
     var RARE_KEY = 'nightlite.rare';   // '1' or '0': the Rare friends toggle (default on)
     var POT_SLOTS = 5;
@@ -54,9 +54,11 @@
     var E = w.NightliteEggs;
     var DR = w.NightliteDrops;       // js/drops.js: pickTier('bag', ...), one ticket bag per creature
     var RAR_STRATEGY = 'bag';
+    var F = w.NightliteFriends;      // js/friends.js: neighbor hellos and the shy friend
 
     var S = { world: null, slots: [], vol: 0.7, muted: false, screen: 'doors', bpm: 90,
-              sparks: 0, sparkHold: 0, luck: 0, eggsSeen: {}, owned: {}, rar: {}, keepRar: {}, found: {}, rares: {}, rareOn: true, nest: null, playSecs: 0, hatching: false, saveApp: null, saveNewer: false, saveV: SAVE_VERSION, keep: { blends: [], found: [], rares: [], eggs: [] }, keepTop: {},
+              sparks: 0, sparkHold: 0, luck: 0, eggsSeen: {}, owned: {}, rar: {}, keepRar: {}, found: {}, rares: {}, rareOn: true, nest: null, playSecs: 0, hatching: false, saveApp: null, saveNewer: false, saveV: SAVE_VERSION, keep: { blends: [], found: [], rares: [], eggs: [], pals: [] }, keepTop: {},
+              pals: {}, palWait: 0, helloWait: 0, helloLast: -1, helloWant: -1,
               view: 'garden', checkOpen: {}, back: [], pot: [null, null, null, null, null], reveal: null, suggest: [], showSuggest: false, bookPage: 1, bookAt: 0, ownedAt: 0 };
     S.stages = { garden: [], attic: [], observatory: [] };     // one stage per world, kept while the page is open
     S.slots = S.stages.garden;                                 // alias of the active world's stage array (set in enterWorld)
@@ -174,6 +176,7 @@
         data.luck = Math.round(S.luck * 10) / 10;
         data.eggs = eggsSeenList().concat(S.keep.eggs);
         data.rar = rarData();
+        data.pals = Object.keys(S.pals).concat(S.keep.pals);
         data.nest = S.nest ? { left: Math.round(S.nest.left * 10) / 10, kind: S.nest.kind || 'plain', color: S.nest.color || 0, pattern: S.nest.pattern || 0 } : null;
         store(DATA_KEY, JSON.stringify(data));
     }
@@ -192,7 +195,7 @@
         S.saveApp = (typeof data.app === 'string' && R.parseVersion(data.app)) ? data.app : null;
         S.saveV = (typeof data.v === 'number' && data.v > SAVE_VERSION && data.v < 1e6) ? data.v : SAVE_VERSION;
         S.saveNewer = S.saveV > SAVE_VERSION || (!!S.saveApp && R.compareVersions(S.saveApp, GAME_VERSION) > 0);
-        S.keep = { blends: [], found: [], rares: [], eggs: [] };
+        S.keep = { blends: [], found: [], rares: [], eggs: [], pals: [] };
         S.keepTop = {};
         if (S.saveNewer) for (key in data) if (Object.prototype.hasOwnProperty.call(data, key) && key !== '__proto__' && DATA_FIELDS.indexOf(key) < 0) S.keepTop[key] = data[key];
         // A save file can be edited by hand: ids are looked up with hasOwnProperty (so "constructor" means nothing),
@@ -217,6 +220,13 @@
                 id = data.rares[i];
                 if (typeof id === 'string' && R.isRareId(id) && blendById.hasOwnProperty(R.baseId(id)) && S.owned[R.baseId(id)]) S.rares[id] = true;
                 else keepUnknown('rares', id);
+            }
+        }
+        if (Array.isArray(data.pals)) {
+            for (i = 0; i < data.pals.length && i < SAVE_LIST_CAP; i++) {
+                id = data.pals[i];
+                if (chOf(id) && chOf(id).isPal) S.pals[id] = true;
+                else keepUnknown('pals', id);
             }
         }
         if (data.nest && typeof data.nest === 'object') {
@@ -325,6 +335,79 @@
         }
         if (changed) { updateSparkUI(); pulseSparks(); saveProgress(); }
         if (S.nest) nestTick(dt);
+        if (S.screen === 'world') { palTick(dt); helloTick(dt); }
+    }
+
+    // ---------------------------------------------------------------- shy friends: peek closer, then join for good
+    function waitingPal() {
+        var list = w.NightlitePals || [], i;
+        for (i = 0; i < list.length; i++) if (!S.pals[list[i].id] && chOf(list[i].id) === list[i]) return list[i];
+        return null;
+    }
+    function joinedPals() {
+        return (w.NightlitePals || []).filter(function (p) { return !!S.pals[p.id]; });
+    }
+    function palTick(dt) {
+        var p = waitingPal();
+        if (!p || stageCount() < F.JOIN_AT) { S.palWait = 0; return; }
+        S.palWait += dt;
+        if (S.palWait >= F.JOIN_SECS) palJoin(p);
+    }
+    // The friend is saved first, so it stays even if the stage is full. No undo entry: Undo never takes a friend away.
+    function palJoin(p) {
+        var idx = onStageIdx(p.id);
+        S.pals[p.id] = true;
+        S.palWait = 0;
+        saveProgress();
+        if (idx < 0) { idx = firstEmpty(); if (idx >= 0) S.slots[idx] = p.id; }
+        afterChange();
+        if (idx >= 0) { S.helloWant = idx; startVoice(idx); }
+        chime([76, 79, 84]);
+        toast(p.name + ' felt brave and joined your friends!');
+    }
+    function peekNode(p) {
+        var n = stageCount(), b = el('button', 'peek peek' + F.peekStep(n)), im = el('img'), dots = el('span', 'pdots'), i;
+        b.type = 'button';
+        im.src = imgSrc(p); im.alt = ''; im.draggable = false;
+        b.appendChild(im);
+        dots.setAttribute('aria-hidden', 'true');
+        for (i = 0; i < F.JOIN_AT; i++) dots.appendChild(el('i', i < n ? 'lit' : ''));
+        b.appendChild(dots);
+        b.setAttribute('aria-label', 'A shy friend is peeking. ' + Math.min(F.JOIN_AT, n) + ' of ' + F.JOIN_AT + ' friends are on the stage.');
+        b.onclick = function () { chime([79, 84]); toast('Someone shy is peeking. Three friends on stage will help!'); };
+        return b;
+    }
+
+    // ---------------------------------------------------------------- neighbor hellos
+    function singingAt(i) { return !!(voices[i] && S.slots[i]); }
+    function helloTick(dt) {
+        if (reducedMotion()) return;
+        S.helloWait += dt;
+        if (S.helloWait < (S.helloWant >= 0 ? 2 : F.HELLO_EVERY)) return;
+        var h = F.nextHello(L.pairs(worldId()), singingAt, S.helloLast, S.helloWant);
+        if (!h) return;
+        S.helloWait = 0; S.helloWant = -1; S.helloLast = h.at;
+        sayHello(h.pair);
+    }
+    // Starts on the next beat of the music, lasts two beats
+    function sayHello(pair) {
+        var beat = 60 / S.bpm, wait = 0, world = worldId(), ids = [S.slots[pair[0]], S.slots[pair[1]]];
+        if (ctx && t0 !== null) wait = (beat - ((((ctx.currentTime - t0) % beat) + beat) % beat)) % beat;
+        w.setTimeout(function () {
+            if (S.screen !== 'world' || worldId() !== world || S.slots[pair[0]] !== ids[0] || S.slots[pair[1]] !== ids[1]) return;
+            var st = $('stage'), a = st.querySelector('.slot[data-slot="' + pair[0] + '"]'), b = st.querySelector('.slot[data-slot="' + pair[1] + '"]'), sp = L.spots(world), s;
+            if (!a || !b) return;
+            a.classList.add('hi-l'); b.classList.add('hi-r');
+            s = el('span', 'hello', '\u2665');
+            s.setAttribute('aria-hidden', 'true');
+            s.style.left = ((sp[pair[0]].x + sp[pair[1]].x) / 2) + '%';
+            s.style.top = ((sp[pair[0]].y + sp[pair[1]].y) / 2) + '%';
+            st.appendChild(s);
+            w.setTimeout(function () {
+                a.classList.remove('hi-l'); b.classList.remove('hi-r');
+                if (s.parentNode) s.parentNode.removeChild(s);
+            }, Math.round(beat * 2000));
+        }, Math.round(wait * 1000));
     }
     var nestSaveAcc = 0;
     function nestTick(dt) {
@@ -532,13 +615,14 @@
                 }
                 b.onclick = function () {
                     if (suppressClick || !S.slots[idx]) return;
-                    if (!haveChar(chOf(S.slots[idx]))) toast('That friend is not in your Collection yet. Try an egg or the Mixing pot!');
+                    if (!haveChar(chOf(S.slots[idx]))) toast(chOf(S.slots[idx]) && chOf(S.slots[idx]).isPal ? 'That friend is shy. Put three friends on a stage to meet them!' : 'That friend is not in your Collection yet. Try an egg or the Mixing pot!');
                     removeAt(idx);
                 };
                 if (id) bindDrag(b, ch, idx);
                 st.appendChild(b);
             })(i);
         }
+        if (waitingPal()) st.appendChild(peekNode(waitingPal()));
         drawConstellation();
     }
     // Observatory only: soft lines join the filled spots like a star map, over a faint orbit. Decoration, never receives taps.
@@ -604,8 +688,8 @@
     }
     // The friends shown in the tray: one world's four (any world, whatever stage you are on), or the blends you own
     function viewList() {
-        if (S.view === 'blends') return ownedBlendChars();
-        return (L.isWorld(S.view) && w.NightliteWorlds[S.view]) ? w.NightliteWorlds[S.view].chars : S.world.chars;
+        var base = (S.view === 'blends') ? ownedBlendChars() : ((L.isWorld(S.view) && w.NightliteWorlds[S.view]) ? w.NightliteWorlds[S.view].chars : S.world.chars);
+        return base.concat(joinedPals());
     }
     function blendList() { return (model && model.valid) || []; }       // the one list of blends: tray, pot, eggs, book and counts
     function ownedBlendChars() {
@@ -620,14 +704,15 @@
     function haveChar(ch) {
         if (!ch) return false;
         if (ch.rare) return !!S.rares[ch.id];
+        if (ch.isPal) return !!S.pals[ch.id];
         return !ch.isBlend || !!S.owned[ch.id];
     }
     function renderTiles() {
         var box = $('tiles'), list = viewList(), isBl = (S.view === 'blends'), note = $('trayNote');
         renderChips();
-        box.className = 'tiles' + (isBl ? ' six' : '');
+        box.className = 'tiles' + (isBl ? ' six' : (list.length > 4 ? ' five' : ''));
         fillTiles(box, list, 1);
-        if (isBl && !list.length) {
+        if (isBl && !ownedBlendChars().length) {
             note.textContent = 'Blends you find show up here. Try the Mixing pot or an egg!';
             note.hidden = false;
         } else { note.hidden = true; }
@@ -694,6 +779,7 @@
         if (!firstFilled()) setBpm(ch.bpm);     // stage tempo comes from the first creature placed
         if (S.slots[idx]) stopVoice(idx);
         S.slots[idx] = ch.id;
+        S.helloWant = idx;
         afterChange();
         startVoice(idx);
     }
@@ -2550,6 +2636,8 @@
             blendById[bl[j].id] = bl[j];
         }
         recipeByKey = model.recipeByKey;
+        var pals = w.NightlitePals || [];                  // added after the recipes are built: a shy friend is never an ingredient
+        for (j = 0; j < pals.length; j++) { pals[j].world = 'pals'; pals[j].isPal = true; charById[pals[j].id] = pals[j]; }
         for (j = 0; j < bl.length; j++) {
             bl[j].bpm = model.tempo(bl[j].id, 90);          // tempo of the first ingredient's world, down through blends
             rc = {};                                        // the rare twin: same creature, shimmer colors and a brighter sound
@@ -2630,7 +2718,7 @@
         loadSharedMix();
 
         // Test/debug hook (not used by the UI).
-        w.Nightlite = { state: S, hatch: hatch, saveProgress: saveProgress, loadProgress: loadProgress, worlds: worlds, addChar: addChar, ensureCtx: ensureCtx, voices: voices, enterWorld: enterWorld, tick: tick, charById: charById, model: model, potPick: potPick, mixPot: mixPot, resetPot: resetPot, wish: wish, shareUrl: shareUrl, renderStage: renderStage, loadMix: loadMix, saveMix: saveMix, removeAt: removeAt, moveSlot: moveSlot, undo: undo, clearAll: clearAll, openChangelog: openChangelog, closeChangelog: closeChangelog, openPortrait: openPortrait, closePortrait: closePortrait, spinReel: spinReel, reducedMotion: reducedMotion, warmEgg: warmEgg, getEgg: getEgg };
+        w.Nightlite = { state: S, hatch: hatch, saveProgress: saveProgress, loadProgress: loadProgress, worlds: worlds, addChar: addChar, ensureCtx: ensureCtx, voices: voices, enterWorld: enterWorld, tick: tick, charById: charById, model: model, potPick: potPick, mixPot: mixPot, resetPot: resetPot, wish: wish, shareUrl: shareUrl, renderStage: renderStage, loadMix: loadMix, saveMix: saveMix, removeAt: removeAt, moveSlot: moveSlot, undo: undo, clearAll: clearAll, openChangelog: openChangelog, closeChangelog: closeChangelog, openPortrait: openPortrait, closePortrait: closePortrait, spinReel: spinReel, reducedMotion: reducedMotion, warmEgg: warmEgg, getEgg: getEgg, sayHello: sayHello };
     }
 
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', init); else init();

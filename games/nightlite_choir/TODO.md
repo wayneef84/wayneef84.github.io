@@ -39,3 +39,5 @@
 - [ ] Wayne to listen to the Season 2 sounds on a real phone
 - [ ] Re-run scripts/nightlite-rarity-sim.js with 54 blends if the bag numbers are revisited
 - [ ] Possible later: pause button, free-form dragging of friends anywhere on the scene (spot to spot move and swap is built), spooky night mode
+- [x] v0.10.0: neighbor hellos and the shy friend Peekaloom (save v8)
+- [ ] Try the hellos and the shy friend on a real phone, and listen to Peekaloom's part

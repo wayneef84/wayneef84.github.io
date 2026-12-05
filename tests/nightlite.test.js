@@ -40,13 +40,14 @@ function loadWindow(randomFn, withApp, hook) {
     win.scrollTo = function () {};
     win.document.defaultView = win;
     var ctx = vm.createContext(win);
-    var files = ['js/synth.js', 'js/art.js', 'js/worlds/garden.js', 'js/worlds/attic.js', 'js/worlds/observatory.js', 'js/worlds/blends.js', 'js/worlds/blends_claude.js', 'js/worlds/tiers.js'];
+    var files = ['js/synth.js', 'js/art.js', 'js/worlds/garden.js', 'js/worlds/attic.js', 'js/worlds/observatory.js', 'js/worlds/blends.js', 'js/worlds/blends_claude.js', 'js/worlds/tiers.js', 'js/worlds/pals.js'];
     var i;
     for (i = 0; i < files.length; i++) vm.runInContext(read(files[i].replace('js/', '')), ctx, { filename: files[i] });
     var extras = fs.readdirSync(DIR + 'worlds').filter(function (f) { return /^blends_.*\.js$/.test(f) && f !== 'blends_claude.js'; });
     for (i = 0; i < extras.length; i++) vm.runInContext(read('worlds/' + extras[i]), ctx, { filename: extras[i] });
     vm.runInContext(read('recipes.js'), ctx, { filename: 'recipes.js' });
     vm.runInContext(read('changelog.js'), ctx, { filename: 'changelog.js' });
+    vm.runInContext(read('friends.js'), ctx, { filename: 'friends.js' });
     vm.runInContext(read('eggs.js'), ctx, { filename: 'eggs.js' });
     vm.runInContext(read('drops.js'), ctx, { filename: 'drops.js' });
     vm.runInContext(read('checklist.js'), ctx, { filename: 'checklist.js' });
@@ -241,7 +242,7 @@ assert.strictEqual(N.state.nest.left, 7.5, 'old nest kept');
 same(N.state.rares, {}, 'no rares in an old save');
 N.saveProgress();
 var saved = JSON.parse(store['nightlite.save']);
-assert.strictEqual(saved.v, 7);
+assert.strictEqual(saved.v, 8);
 same(saved.blends.sort(), ['halohum', 'mossweave']);
 same(saved.found.sort(), ['glimmow+ringhum', 'mossle+skeinie']);
 same(saved.rares, []);
@@ -372,7 +373,7 @@ var sv = loadWindow(seeded(14), true), ss = sv.Nightlite.state;
 ss.luck = 12.5; ss.eggsSeen = { sparkle: true, plain: true }; ss.nest = { left: 5, kind: 'rainbow', color: 3, pattern: 1 };
 sv.Nightlite.saveProgress();
 var sd = JSON.parse(store['nightlite.save']);
-assert.strictEqual(sd.v, 7); assert.strictEqual(sd.luck, 12.5); assert.strictEqual(sd.nest.kind, 'rainbow'); assert(sd.eggs.indexOf('sparkle') >= 0);
+assert.strictEqual(sd.v, 8); assert.strictEqual(sd.luck, 12.5); assert.strictEqual(sd.nest.kind, 'rainbow'); assert(sd.eggs.indexOf('sparkle') >= 0);
 var rl = loadWindow(seeded(14), true).Nightlite.state;
 assert.strictEqual(rl.luck, 12.5); assert.strictEqual(rl.nest.kind, 'rainbow'); assert(rl.eggsSeen.sparkle && rl.eggsSeen.rainbow);
 store = { 'nightlite.save': JSON.stringify({ v: 6, luck: 'lots', eggs: ['zzz', 'golden'], nest: { left: 3, kind: 'zzz', color: 99, pattern: -4 } }) };
@@ -654,7 +655,7 @@ console.log('nightlite tests passed (' + checked + ' recipe orders, ' + model.re
     assert.ok(taps / 20000 > 3.7 && taps / 20000 < 4.5, 'average taps stays near the old 4 (' + (taps / 20000) + ')');
     // changelog: newest first, ids real, no repeats, Season 1 list covers every creature
     for (i = 1; i < CL.releases.length; i++) assert.ok(R.compareVersions('v' + CL.releases[i - 1].version, 'v' + CL.releases[i].version) > 0, 'newest first');
-    assert.strictEqual(CL.releases[0].version, '0.9.0');
+    assert.strictEqual(CL.releases[0].version, '0.10.0');
     CL.releases.forEach(function (r) { assert.strictEqual(typeof r.season, 'number'); assert.ok(r.notes.length > 0); r.newCreatures.forEach(function (id) { assert.ok(all[id], 'changelog id exists: ' + id); ok++; }); });
     var s1 = Object.keys(all).filter(function (id) { return all[id].season === 1; }).sort(), s2 = Object.keys(all).filter(function (id) { return all[id].season === 2; }).sort();
     same(CL.seasonIds(1).slice().sort(), s1, 'Season 1 list is every Season 1 creature, once');
@@ -720,7 +721,7 @@ console.log('nightlite tests passed (' + checked + ' recipe orders, ' + model.re
     assert.strictEqual(ms.rares.halohum_rare, true); assert.strictEqual(ms.sparks, 9); assert.strictEqual(ms.nest.left, 5); assert.strictEqual(ms.luck, 3);
     m.Nightlite.saveProgress();
     b = JSON.parse(store['nightlite.save']);
-    assert.strictEqual(b.v, 7);
+    assert.strictEqual(b.v, 8);
     same(b.blends.slice().sort(), keys.slice().sort(), 'blends survive the re-save');
     assert.strictEqual(b.rar.mossweave.l[0], 1); assert.strictEqual(b.rar.mossweave.b.length, 6);
     // levels and bags round trip, a hatch keeps ownership, levels never shrink
@@ -770,20 +771,20 @@ console.log('v0.8.0 drops and bag checks passed');
     same(c.seasons.map(function (s) { return s.found + '/' + s.total; }), ['2/2', '2/5'], 'a bad or missing season counts as Season 1');
     same(c.seasons[1].items.map(function (i) { return i.id + (i.have ? '+' : '-'); }), ['a+', 'b-', 'c-', 'f-', 'g+'], 'items keep their order');
     c = CK.checklist([], function () { return true; }); assert.strictEqual(c.total, 0); same(c.seasons, []);
-    // the real game: 66 creatures (54 Season 1, 12 Season 2), base friends always found
+    // the real game: 67 creatures (54 Season 1, 12 Season 2 blends and 1 shy friend), base friends always found
     store = {}; var ga = loadWindow(seeded(41), true), gs = ga.Nightlite.state, all = [], k;
     for (k in ga.Nightlite.charById) if (!ga.Nightlite.charById[k].rare) all.push(ga.Nightlite.charById[k]);
-    assert.strictEqual(all.length, 66);
-    c = ga.NightliteChecklist.checklist(all, function (ch) { return !ch.isBlend || gs.owned[ch.id]; });
-    assert.strictEqual(c.total, 66); assert.strictEqual(c.found, 12); assert.strictEqual(c.seasons.length, 2);
-    same(c.seasons.map(function (s) { return s.season + ':' + s.total; }), ['2:12', '1:54'], 'Season 2 row on top');
+    assert.strictEqual(all.length, 67);
+    c = ga.NightliteChecklist.checklist(all, function (ch) { return ch.isPal ? !!gs.pals[ch.id] : (!ch.isBlend || gs.owned[ch.id]); });
+    assert.strictEqual(c.total, 67); assert.strictEqual(c.found, 12); assert.strictEqual(c.seasons.length, 2);
+    same(c.seasons.map(function (s) { return s.season + ':' + s.total; }), ['2:13', '1:54'], 'Season 2 row on top');
     gs.owned.mossweave = true;
-    c = ga.NightliteChecklist.checklist(all, function (ch) { return !ch.isBlend || gs.owned[ch.id]; });
+    c = ga.NightliteChecklist.checklist(all, function (ch) { return ch.isPal ? !!gs.pals[ch.id] : (!ch.isBlend || gs.owned[ch.id]); });
     assert.strictEqual(c.found, 13);
     // a creature given season 3 makes a new row on top
     all[0].season = 3;
     c = ga.NightliteChecklist.checklist(all, function () { return false; });
-    same(c.seasons.map(function (s) { return s.season + ':' + s.total; }), ['3:1', '2:12', '1:53']);
+    same(c.seasons.map(function (s) { return s.season + ':' + s.total; }), ['3:1', '2:13', '1:53']);
 })();
 console.log('v0.8.0 checklist checks passed');
 
@@ -847,16 +848,16 @@ console.log('v0.9.0 checks passed');
     b.Nightlite.saveProgress(); check('second save');
     assert.strictEqual(store['nightlite.save'], first, 'load and save again changes nothing');
     // a higher v alone (no newer app) also counts as newer
-    store = { 'nightlite.save': JSON.stringify({ v: 8, blends: ['futurebeast'], extra: 1 }) };
+    store = { 'nightlite.save': JSON.stringify({ v: 9, blends: ['futurebeast'], extra: 1 }) };
     loadWindow(seeded(53), true).Nightlite.saveProgress();
     loadWindow(seeded(54), true).Nightlite.saveProgress();
     var c = JSON.parse(store['nightlite.save']);
-    assert(c.v === 8 && c.extra === 1 && c.blends.indexOf('futurebeast') >= 0, 'higher v survives two rounds');
+    assert(c.v === 9 && c.extra === 1 && c.blends.indexOf('futurebeast') >= 0, 'higher v survives two rounds');
     // a save that is not newer is stamped with this version and drops unknown fields
     store = { 'nightlite.save': JSON.stringify({ v: 6, app: 'v0.7.0', extra: 1 }) };
     loadWindow(seeded(55), true).Nightlite.saveProgress();
     c = JSON.parse(store['nightlite.save']);
-    assert(c.v === 7 && c.app === 'v0.9.0' && !('extra' in c));
+    assert(c.v === 8 && c.app === 'v0.10.0' && !('extra' in c));
     store = {};
 })();
 console.log('newer save round trip checks passed');
@@ -928,3 +929,55 @@ console.log('per-world tempo checks passed');
     store = {};
 })();
 console.log('stage move and swap checks passed');
+
+// ---- v0.10.0: neighbor hellos and the shy friend
+(function () {
+    var L = require(path.join(DIR, 'layout.js')), F = require(path.join(DIR, 'friends.js'));
+    ['garden', 'attic', 'observatory'].forEach(function (id) {
+        var spots = L.spots(id);
+        L.pairs(id).forEach(function (p) {
+            assert(spots[p[0]] && spots[p[1]], id + ': pair spots exist');
+            assert(spots[p[0]].x < spots[p[1]].x, id + ': left friend first');
+            assert(Math.abs(spots[p[0]].y - spots[p[1]].y) <= 10, id + ': side by side');
+        });
+    });
+    var pairs = [[0, 1], [1, 2], [3, 4]], all = function () { return true; };
+    assert.strictEqual(F.nextHello(pairs, function () { return false; }, -1, -1), null, 'nobody singing, no hello');
+    assert.strictEqual(F.nextHello(pairs, all, -1, -1).at, 0);
+    assert.strictEqual(F.nextHello(pairs, all, 0, -1).at, 1, 'pairs take turns');
+    assert.strictEqual(F.nextHello(pairs, all, 2, -1).at, 0, 'and wrap around');
+    assert.strictEqual(F.nextHello(pairs, all, -1, 4).at, 2, 'a new arrival is greeted first');
+    same([F.peekStep(0), F.peekStep(1), F.peekStep(2), F.peekStep(7)], [0, 1, 2, 2]);
+
+    store = {};
+    var A = loadWindow(seeded(71), true).Nightlite, st = A.state;
+    A.enterWorld('garden');
+    A.addChar(A.charById.peekaloom);
+    assert(st.slots.indexOf('peekaloom') < 0, 'cannot be placed before it joins');
+    A.addChar(A.charById.mossle); A.addChar(A.charById.glimmow);
+    A.tick(2); A.tick(2);
+    assert(!st.pals.peekaloom, 'two friends are not enough');
+    A.addChar(A.charById.puddlet);
+    A.tick(1);
+    assert(!st.pals.peekaloom, 'it waits a moment');
+    A.tick(1);
+    assert(st.pals.peekaloom, 'it joins after three friends');
+    assert(st.slots.indexOf('peekaloom') >= 0, 'and takes a spot');
+    A.undo();
+    assert(st.pals.peekaloom, 'undo never takes the friend away');
+    same(JSON.parse(store['nightlite.save']).pals, ['peekaloom']);
+    var B = loadWindow(seeded(72), true).Nightlite;
+    assert(B.state.pals.peekaloom, 'kept after a reload');
+    assert(!B.model.recipeByKey.peekaloom && !B.state.owned.peekaloom, 'not a blend');
+
+    // odd ids in a save mean nothing, unknown ones are kept only for a newer save
+    store = { 'nightlite.save': JSON.stringify({ v: 8, pals: ['constructor', 'mossle', 'nobody', 5] }) };
+    var C = loadWindow(seeded(73), true).Nightlite;
+    same(Object.keys(C.state.pals), []);
+    C.saveProgress(); same(JSON.parse(store['nightlite.save']).pals, []);
+    store = { 'nightlite.save': JSON.stringify({ v: 9, pals: ['peekaloom', 'futurepal'] }) };
+    loadWindow(seeded(74), true).Nightlite.saveProgress();
+    same(JSON.parse(store['nightlite.save']).pals.sort(), ['futurepal', 'peekaloom']);
+    store = {};
+})();
+console.log('v0.10.0 hello and shy friend checks passed');

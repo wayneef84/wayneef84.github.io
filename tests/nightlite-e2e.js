@@ -66,7 +66,7 @@ var SAVE = JSON.stringify({ v: 6, app: 'v0.7.0', sparks: 30, blends: ['mossweave
     await page.waitForSelector('#nestReveal', { timeout: 8000 });
     await page.screenshot({ path: SHOTS + '/nl-reveal.png' });
     var saved = JSON.parse(await page.evaluate(function () { return localStorage.getItem('nightlite.save'); }));
-    assert.strictEqual(saved.v, 7); assert(saved.rar && Object.keys(saved.rar).length >= 4, 'rar saved for the owned friends');
+    assert.strictEqual(saved.v, 8); assert(saved.rar && Object.keys(saved.rar).length >= 4, 'rar saved for the owned friends');
     assert(saved.blends.length >= 4, 'no friend lost');
     await page.close();
 
